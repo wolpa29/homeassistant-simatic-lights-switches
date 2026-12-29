@@ -1,0 +1,16 @@
+set_estimated_position:
+  target:
+    entity:
+      integration: simatic
+      domain: cover
+  fields:
+    position:
+      required: true
+      example: 100
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: slider

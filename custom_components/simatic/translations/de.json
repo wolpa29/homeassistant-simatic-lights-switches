@@ -1,0 +1,562 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Simatic-SPS verbinden",
+        "data": {
+          "host": "Hostname oder IPv4-Adresse",
+          "rack": "Rack (0–7)",
+          "slot": "Steckplatz (0–31)",
+          "write_mode": "Zugriff"
+        },
+        "data_description": {
+          "write_mode": "Beginne mit „Nur lesen“. Das sperrt auch Stopp. Byte schreibt das Steuerbyte, Einzelbit nur das gewählte Bit, sofern die SPS es unterstützt."
+        },
+        "description": "Übernimm Rack und Steckplatz aus der SPS-Konfiguration. Der Verbindungstest sendet keine Schaltbefehle."
+      },
+      "reconfigure": {
+        "title": "SPS-Verbindung bearbeiten",
+        "data": {
+          "host": "Hostname oder IPv4-Adresse",
+          "rack": "Rack (0–7)",
+          "slot": "Steckplatz (0–31)",
+          "write_mode": "Zugriff"
+        },
+        "data_description": {
+          "write_mode": "Beginne mit „Nur lesen“. Das sperrt auch Stopp. Byte schreibt das Steuerbyte, Einzelbit nur das gewählte Bit, sofern die SPS es unterstützt."
+        },
+        "description": "Übernimm Rack und Steckplatz aus der SPS-Konfiguration. Der Verbindungstest sendet keine Schaltbefehle."
+      },
+      "observe": {
+        "title": "SPS beobachten",
+        "description": "**Nur lesen** ist in dieser Testversion fest aktiviert. Auch Stopp ist gesperrt. Die gespeicherte Schreibart bleibt erhalten.",
+        "data": {
+          "host": "Hostname oder IPv4-Adresse",
+          "rack": "Rack (0–7)",
+          "slot": "Steckplatz (0–31)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "SPS nicht erreichbar. Adresse, Rack und Steckplatz prüfen.",
+      "invalid_host": "Hostname oder IPv4-Adresse ohne Port eingeben.",
+      "invalid_rack_slot": "Rack von 0 bis 7 und Steckplatz von 0 bis 31 eingeben.",
+      "invalid_write_mode": "Schreibverfahren auswählen."
+    },
+    "abort": {
+      "already_configured": "Diese SPS mit diesem Rack und Steckplatz ist bereits eingerichtet."
+    }
+  },
+  "config_subentries": {
+    "light": {
+      "entry_type": "Licht",
+      "initiate_flow": {
+        "user": "Licht hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Licht hinzufügen",
+          "data": {
+            "name": "Name",
+            "mode": "Schaltverhalten",
+            "sensor_area": "Rückmeldung"
+          },
+          "data_description": {
+            "mode": "Ein Dauerbit bleibt bei „Ein“ gesetzt. Bei „Immer einen Impuls senden“ kann auch „Aus“ das Licht einschalten.",
+            "sensor_area": "Für einen oder zwei Taster ist ein eigenes Zustandsbit in DB oder PA erforderlich."
+          },
+          "description": "Schritt 1 · Wähle, wie die SPS das Licht schaltet."
+        },
+        "reconfigure": {
+          "title": "Licht bearbeiten",
+          "data": {
+            "name": "Name",
+            "mode": "Schaltverhalten",
+            "sensor_area": "Rückmeldung"
+          },
+          "data_description": {
+            "mode": "Ein Dauerbit bleibt bei „Ein“ gesetzt. Bei „Immer einen Impuls senden“ kann auch „Aus“ das Licht einschalten.",
+            "sensor_area": "Für einen oder zwei Taster ist ein eigenes Zustandsbit in DB oder PA erforderlich."
+          },
+          "description": "Schritt 1 · Wähle, wie die SPS das Licht schaltet."
+        },
+        "control": {
+          "title": "Steueradresse",
+          "description": "**{name} · Schritt 2 von {steps}**\n\nBei zwei Tastern verwende zuerst die Adresse für **Ein**. Beispiel für DB12.DBX3.5 → DB 12, Byte 3, Bit 5.",
+          "data": {
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)",
+            "pulse_ms": "Impulsdauer (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "So lange bleibt das Bit gesetzt (10–2000 ms). Bei zwei Tastern gilt die Zeit für beide."
+          }
+        },
+        "off_control": {
+          "title": "Ausschalten einrichten",
+          "description": "**{name} · Schritt 3 von 4**\n\n**Ein** nutzt **{command}**. Wähle für **Aus** ein anderes Steuerbit. Beide Impulse dauern {duration} ms.",
+          "data": {
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)"
+          }
+        },
+        "feedback": {
+          "title": "Rückmeldung",
+          "description": "**{name} · Schritt {steps} von {steps}**\n\nSteuerung über **{command}**. Wo im Bereich **{area}** meldet die SPS den Lichtzustand?",
+          "data": {
+            "sensor_db_number": "Rückmelde-DB (1–65535)",
+            "sensor_start_offset": "Rückmeldebyte",
+            "sensor_bit_offset": "Rückmeldebit (0–7)"
+          },
+          "data_description": {
+            "sensor_bit_offset": "Beispiel für 7.2 → Byte 7, Bit 2. Standardmäßig bedeutet 1 „Ein“ und 0 „Aus“."
+          },
+          "sections": {
+            "feedback_options": {
+              "name": "Erweiterte Rückmeldung",
+              "data": {
+                "invert_feedback": "Rückmeldung invertieren",
+                "confirm_timeout": "Bestätigungszeit"
+              },
+              "data_description": {
+                "invert_feedback": "Aktivieren, wenn die SPS bei eingeschaltetem Licht 0 meldet. Das Steuerbit bleibt unverändert.",
+                "confirm_timeout": "So lange wartet Home Assistant auf den gewünschten Zustand. Nur bei langsamer Rückmeldung erhöhen."
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Namen eingeben.",
+        "invalid_control": "Steueradresse prüfen. Zulässig sind DB 1–65535, Byte 0–2097151 und Bit 0–7.",
+        "invalid_duration": "Eine Impulsdauer von 10 bis 2000 ms eingeben.",
+        "duplicate_control": "Dieses Steuerbit ist bereits belegt. Ein und Aus brauchen bei getrennten Tastern unterschiedliche Adressen.",
+        "invalid_mode": "Schaltverhalten und Rückmeldebereich wählen.",
+        "missing_status": "Wähle für diesen Tastermodus eine Rückmeldung aus DB oder PA.",
+        "invalid_status": "Rückmeldebyte (0–2097151), Bit (0–7) und bei DB-Rückmeldung die DB-Nummer (1–65535) prüfen.",
+        "status_is_command": "Das Rückmeldebit muss sich von den verwendeten Steuerbits unterscheiden.",
+        "db_range": "Die DB-Nummer muss eine ganze Zahl von 1 bis 65535 sein.",
+        "byte_range": "Das Byte muss eine ganze Zahl von 0 bis 2097151 sein.",
+        "bit_range": "Das Bit muss eine ganze Zahl von 0 bis 7 sein.",
+        "invalid_off_control": "Gib eine eigene DB-Adresse für Aus an.",
+        "invalid_timeout": "Wähle eine Bestätigungszeit von 0,1 bis 30 Sekunden.",
+        "invalid_inversion": "Prüfe, ob die Rückmeldung invertiert sein soll."
+      },
+      "abort": {
+        "changed": "Der Eintrag wurde inzwischen geändert. Öffne ihn erneut."
+      }
+    },
+    "switch": {
+      "entry_type": "Schalter",
+      "initiate_flow": {
+        "user": "Schalter hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Schalter hinzufügen",
+          "data": {
+            "name": "Name",
+            "mode": "Schaltverhalten",
+            "sensor_area": "Rückmeldung"
+          },
+          "data_description": {
+            "mode": "Zielzustand prüft vor dem Schalten. Tastimpuls sendet auch bei „Aus“ einen Impuls. Dauerbit hält den Befehl bis zum Ausschalten.",
+            "sensor_area": "Wo meldet die SPS den Zustand? Für Zielzustand ist ein eigenes DB- oder PA-Bit nötig."
+          }
+        },
+        "reconfigure": {
+          "title": "Schalter bearbeiten",
+          "data": {
+            "name": "Name",
+            "mode": "Schaltverhalten",
+            "sensor_area": "Rückmeldung"
+          },
+          "data_description": {
+            "mode": "Zielzustand prüft vor dem Schalten. Tastimpuls sendet auch bei „Aus“ einen Impuls. Dauerbit hält den Befehl bis zum Ausschalten.",
+            "sensor_area": "Wo meldet die SPS den Zustand? Für Zielzustand ist ein eigenes DB- oder PA-Bit nötig."
+          }
+        },
+        "control": {
+          "title": "Steueradresse",
+          "description": "**{name} · Schritt 2 von {steps}**\n\nBeispiel für DB12.DBX3.5 → DB 12, Byte 3, Bit 5. Verwende die Adresse deiner SPS.",
+          "data": {
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)",
+            "pulse_ms": "Impulsdauer (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "So lange bleibt das Steuerbit gesetzt. Übernimm die Impulsdauer des vorhandenen Tasters."
+          }
+        },
+        "feedback": {
+          "title": "Rückmeldung",
+          "description": "**{name} · Schritt 3 von 3**\n\nDer Befehl geht an **{command}**. Trage hier den gemeldeten Zustand aus **{area}** ein.",
+          "data": {
+            "sensor_db_number": "Rückmelde-DB (1–65535)",
+            "sensor_start_offset": "Rückmeldebyte",
+            "sensor_bit_offset": "Rückmeldebit (0–7)",
+            "group_command": "Sammeltaster für mehrere Rollos"
+          },
+          "data_description": {
+            "group_command": "Nur bei bestätigtem Gruppenbefehl aktivieren. Dann ist dieser Taster für Einzelrollos ausgeblendet.",
+            "sensor_bit_offset": "Beispiel für Byte 7, Bit 2 → 7.2. Mehrere Kanäle können verschiedene Bits desselben Bytes nutzen."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Namen eingeben.",
+        "invalid_control": "Steueradresse prüfen. Zulässig sind DB 1–65535, Byte 0–2097151 und Bit 0–7.",
+        "invalid_duration": "Eine Impulsdauer von 10 bis 2000 ms eingeben.",
+        "duplicate_control": "Dieses Steuerbit ist bereits einem anderen Kanal zugeordnet.",
+        "invalid_mode": "Schaltverhalten und Rückmeldebereich wählen.",
+        "missing_status": "Für den Zielzustand die vollständige Rückmeldeadresse angeben.",
+        "invalid_status": "Rückmeldebyte (0–2097151), Bit (0–7) und bei DB-Rückmeldung die DB-Nummer (1–65535) prüfen.",
+        "status_is_command": "Für den Zielzustand ein separates Rückmeldebit verwenden.",
+        "linked_switch": "Ein Rollo braucht zwei eindeutige Fahrmeldungen. Prüfe, ob ein weiterer Taster dasselbe PA-Bit verwendet.",
+        "db_range": "Die DB-Nummer muss eine ganze Zahl von 1 bis 65535 sein.",
+        "byte_range": "Das Byte muss eine ganze Zahl von 0 bis 2097151 sein.",
+        "bit_range": "Das Bit muss eine ganze Zahl von 0 bis 7 sein."
+      },
+      "abort": {
+        "changed": "Der Eintrag wurde inzwischen geändert. Öffne ihn erneut."
+      }
+    },
+    "button": {
+      "entry_type": "Taster",
+      "initiate_flow": {
+        "user": "Taster hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Taster hinzufügen",
+          "description": "Jeder Druck sendet einen Impuls ohne Zustandsanzeige. Beispiel für DB12.DBX3.5 → DB 12, Byte 3, Bit 5.",
+          "data": {
+            "name": "Name",
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)",
+            "pulse_ms": "Impulsdauer (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "So lange bleibt das Steuerbit gesetzt. Übernimm die Impulsdauer des vorhandenen Tasters."
+          }
+        },
+        "reconfigure": {
+          "title": "Taster bearbeiten",
+          "description": "Jeder Druck sendet einen Impuls ohne Zustandsanzeige. Beispiel für DB12.DBX3.5 → DB 12, Byte 3, Bit 5.",
+          "data": {
+            "name": "Name",
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)",
+            "pulse_ms": "Impulsdauer (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "So lange bleibt das Steuerbit gesetzt. Übernimm die Impulsdauer des vorhandenen Tasters."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Namen eingeben.",
+        "invalid_control": "Steueradresse prüfen. Zulässig sind DB 1–65535, Byte 0–2097151 und Bit 0–7.",
+        "invalid_duration": "Eine Impulsdauer von 10 bis 2000 ms eingeben.",
+        "duplicate_control": "Dieses Steuerbit ist bereits einem anderen Kanal zugeordnet.",
+        "db_range": "Die DB-Nummer muss eine ganze Zahl von 1 bis 65535 sein.",
+        "byte_range": "Das Byte muss eine ganze Zahl von 0 bis 2097151 sein.",
+        "bit_range": "Das Bit muss eine ganze Zahl von 0 bis 7 sein."
+      },
+      "abort": {
+        "changed": "Der Eintrag wurde inzwischen geändert. Öffne ihn erneut."
+      }
+    },
+    "cover": {
+      "entry_type": "Rollo",
+      "initiate_flow": {
+        "user": "Rollo hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Rollo hinzufügen",
+          "description": "Ein Rollo mit Auf, Stopp und Ab. Ein zweiter Impuls in Fahrtrichtung muss das Rollo stoppen.",
+          "data": {
+            "name": "Name",
+            "cover_source": "Ansteuerung",
+            "position_mode": "Positionsquelle"
+          },
+          "data_description": {
+            "cover_source": "Direkt erzeugt nur das Rollo. Bei einem passenden Tasterpaar kannst du die vorhandenen Schalter behalten.",
+            "position_mode": "Zielfahrten kannst du später separat aktivieren."
+          }
+        },
+        "reconfigure": {
+          "title": "Rollo bearbeiten",
+          "description": "Die Ansteuerung bleibt erhalten. Prüfe anschließend Auf und Ab.",
+          "data": {
+            "name": "Name",
+            "position_mode": "Positionsquelle"
+          },
+          "data_description": {
+            "position_mode": "Bei einem Wechsel entfallen die bisherigen Positionseinstellungen. Zielfahrten musst du für die neue Quelle erneut aktivieren."
+          }
+        },
+        "choose_up": {
+          "title": "Auf-Taster wählen",
+          "description": "**{name} · Schritt 2 von {steps}**\n\nWähle den Auf-Taster für dieses Rollo. Nur freie Taster mit eindeutiger Fahrmeldung stehen zur Wahl.",
+          "data": {
+            "up_id": "Taster für Auf"
+          }
+        },
+        "direction": {
+          "title": "Ab-Taster wählen",
+          "description": "**{name} · Schritt 3 von {steps}**\n\nAuf ist **{up}**. Wähle den Ab-Taster für denselben Motor.",
+          "data": {
+            "down_id": "Taster für Ab"
+          }
+        },
+        "direct_up": {
+          "title": "Aufwärtsfahrt einrichten",
+          "description": "**{name} · Schritt 2 von {steps}**\n\nÜbernimm den Auf-Befehl und die Fahrmeldung aus der SPS-Belegung. Beispiel für DB12.DBX3.5 → DB 12, Byte 3, Bit 5.",
+          "data": {
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)",
+            "sensor_start_offset": "Fahrmeldung · PA-Byte",
+            "sensor_bit_offset": "Fahrmeldung · PA-Bit (0–7)",
+            "pulse_ms": "Impulsdauer (ms)"
+          },
+          "data_description": {
+            "sensor_bit_offset": "Beispiel für PA 7.2 → Byte 7, Bit 2. Die Fahrmeldung zeigt die Richtung, nicht die Höhe."
+          }
+        },
+        "direct_down": {
+          "title": "Abwärtsfahrt einrichten",
+          "description": "**{name} · Schritt 3 von {steps}**\n\nAuf nutzt **{up}**. Für Ab brauchst du einen eigenen Befehl und ein anderes Bit im selben PA-Byte.",
+          "data": {
+            "db_number": "Steuer-DB (1–65535)",
+            "start_offset": "Steuerbyte",
+            "bit_offset": "Steuerbit (0–7)",
+            "sensor_start_offset": "Fahrmeldung · PA-Byte",
+            "sensor_bit_offset": "Fahrmeldung · PA-Bit (0–7)",
+            "pulse_ms": "Impulsdauer (ms)"
+          },
+          "data_description": {
+            "sensor_bit_offset": "Beispiel für PA 7.2 → Byte 7, Bit 2. Die Fahrmeldung zeigt die Richtung, nicht die Höhe."
+          }
+        },
+        "position": {
+          "title": "Öffnungshöhe schätzen",
+          "description": "**{name} · Schritt 4 von 4**\n\n0 % geschlossen · 100 % offen. Miss die reine Fahrzeit in jeder Richtung, ohne Anlaufzeit.",
+          "data": {
+            "height_cm": "Höhe bei vollständig geöffnetem Rollo",
+            "travel_up_s": "Fahrzeit von ganz unten nach oben",
+            "travel_down_s": "Fahrzeit von ganz oben nach unten",
+            "target_position_enabled": "Zielpositionen anfahren"
+          },
+          "data_description": {
+            "height_cm": "Miss die freie Öffnung bei ganz hochgefahrenem Rollo.",
+            "travel_down_s": "Die erste Position ergibt sich aus einer vollständigen Fahrt oder der Aktion „Geschätzte Rollo-Position korrigieren“.",
+            "target_position_enabled": "Nur bei geprüftem Stopp aktivieren. Fällt Home Assistant oder die Verbindung aus, kann das Rollo bis zur Endlage fahren."
+          },
+          "sections": {
+            "additional_delays": {
+              "name": "Anlaufzeiten (optional)",
+              "description": "Wartezeit ab der SPS-Fahrmeldung. Bei sofortiger Bewegung 0 lassen. Aus der Endlage addieren sich Grundzeit und jeweiliger Zuschlag.",
+              "data": {
+                "delay_start_s": "Grundzeit bei jedem Start",
+                "delay_up_s": "Zusätzlich beim Öffnen ab 0 %",
+                "delay_down_s": "Zusätzlich beim Schließen ab 100 %"
+              }
+            }
+          }
+        },
+        "external": {
+          "title": "Externe Position einrichten",
+          "description": "**{name} · Schritt 4 von 4**\n\nGib die Messwerte für beide Endlagen ein. Zählt der Sensor den geschlossenen Anteil, wähle 100 für geschlossen und 0 für offen.",
+          "data": {
+            "position_entity": "Sensor oder Zahlenhelfer",
+            "position_closed": "Wert bei geschlossenem Rollo",
+            "position_open": "Wert bei geöffnetem Rollo",
+            "height_cm": "Höhe bei vollständig geöffnetem Rollo",
+            "sensor_max_age_s": "Maximales Alter des Messwerts",
+            "target_position_enabled": "Zielpositionen anfahren"
+          },
+          "data_description": {
+            "position_entity": "Für Zielfahrten muss der Wert während der Fahrt regelmäßig aktualisiert werden.",
+            "height_cm": "Bei 0 erscheint die Öffnung nur in Prozent.",
+            "sensor_max_age_s": "Wähle mehr als das Meldeintervall. Ältere Werte sperren Zielfahrten.",
+            "target_position_enabled": "Nur bei geprüftem Stopp aktivieren. Fällt Home Assistant oder die Verbindung aus, kann das Rollo bis zur Endlage fahren."
+          },
+          "sections": {
+            "target_limits": {
+              "name": "Zeitgrenzen für Zielfahrten",
+              "description": "Beide Zeiten starten mit bestätigter Fahrmeldung. Plane für eine ganze Fahrt genug Zeit ein. Die Frist ohne Fortschritt muss Anlauf und Sensorintervall abdecken.",
+              "data": {
+                "max_runtime_s": "Maximale Fahrdauer",
+                "sensor_timeout_s": "Frist ohne Fortschritt"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Namen eingeben.",
+        "invalid_pair": "Auf und Ab brauchen verschiedene Steueradressen und zwei eindeutige Rückmeldebits im selben PA-Byte.",
+        "choose_up": "Wähle den Taster für die Aufwärtsfahrt.",
+        "choose_down": "Wähle den Taster für die Abwärtsfahrt.",
+        "invalid_control": "Steueradresse prüfen. Zulässig sind DB 1–65535, Byte 0–2097151 und Bit 0–7.",
+        "invalid_duration": "Eine Impulsdauer von 10 bis 2000 ms eingeben.",
+        "db_range": "Die DB-Nummer muss eine ganze Zahl von 1 bis 65535 sein.",
+        "byte_range": "Das Byte muss eine ganze Zahl von 0 bis 2097151 sein.",
+        "bit_range": "Das Bit muss eine ganze Zahl von 0 bis 7 sein.",
+        "invalid_status": "Prüfe für die Fahrmeldung das PA-Byte (0–2097151) und das Bit (0–7).",
+        "duplicate_control": "Dieses Steuerbit ist bereits vergeben. Wähle bei vorhandenen Tastern die Einrichtung über das Tasterpaar.",
+        "ambiguous_feedback": "Die Fahrmeldung wird bereits verwendet. Jede Richtung benötigt ein eindeutiges PA-Bit.",
+        "invalid_position": "Die Höhe muss über 0 und höchstens 2000 cm betragen. Prüfe die Fahrzeiten (1–900 s) und alle Anlaufzeiten (je 0–30 s).",
+        "invalid_sensor": "Wähle einen Sensor oder Zahlenhelfer und gib zwei unterschiedliche Endwerte ein. Prüfe Höhe, Messwertalter und Zeitgrenzen."
+      },
+      "abort": {
+        "no_pair": "Kein passendes Tasterpaar frei. Auf und Ab brauchen verschiedene Bits im selben PA-Byte. Mehrfach belegte Fahrmeldungen sind ausgeschlossen.",
+        "changed": "Der Eintrag wurde inzwischen geändert. Öffne ihn erneut."
+      }
+    }
+  },
+  "selector": {
+    "write_mode": {
+      "options": {
+        "byte": "Byte (kompatibel)",
+        "bit": "Einzelbit",
+        "read_only": "Nur lesen"
+      }
+    },
+    "mode": {
+      "options": {
+        "toggle": "Zielzustand mit Rückmeldung",
+        "pulse": "Tastimpuls bei Ein und Aus",
+        "level": "Dauerbit für Ein und Aus"
+      }
+    },
+    "sensor_area": {
+      "options": {
+        "db": "Datenbaustein (DB)",
+        "pa": "Ausgänge (PA)",
+        "none": "Keine separate Rückmeldung"
+      }
+    },
+    "cover_source": {
+      "options": {
+        "existing": "Vorhandene Taster verbinden",
+        "direct": "SPS-Adressen direkt eingeben"
+      }
+    },
+    "position_mode": {
+      "options": {
+        "none": "Keine Positionsanzeige",
+        "estimated": "Aus Fahrzeiten schätzen",
+        "external": "Externer Sensor oder Zahlenhelfer"
+      }
+    },
+    "light_mode": {
+      "options": {
+        "toggle": "Ein Taster zum Umschalten",
+        "separate": "Getrennte Taster für Ein und Aus",
+        "level": "Dauerbit für Ein und Aus",
+        "pulse": "Immer einen Impuls senden"
+      }
+    }
+  },
+  "exceptions": {
+    "cover_unavailable": {
+      "message": "Die Fahrtrückmeldungen des Rollos fehlen oder widersprechen sich."
+    },
+    "manual_motion": {
+      "message": "Das Rollo fährt bereits ohne Ziel. Stoppe es zuerst und wähle nach dem Stillstand die Zielposition."
+    },
+    "cover_busy": {
+      "message": "Ein anderer Rollobefehl läuft bereits."
+    },
+    "cover_changed": {
+      "message": "Die Fahrtrichtung hat sich unerwartet geändert. Es wurde kein weiterer Impuls gesendet."
+    },
+    "cover_timeout": {
+      "message": "Das Rollo hat den Befehl nicht bestätigt. Es wurde kein weiterer Impuls gesendet."
+    },
+    "cover_direction": {
+      "message": "Bei stehendem Rollo Auf oder Ab wählen."
+    },
+    "connection_lost": {
+      "message": "Die SPS ist nicht erreichbar. Nur Leseanfragen werden wiederholt."
+    },
+    "write_failed": {
+      "message": "Schreibzugriff fehlgeschlagen. Vor dem nächsten Befehl den tatsächlichen Zustand prüfen."
+    },
+    "no_feedback": {
+      "message": "Der Zielzustand wurde nicht bestätigt. Der Befehl wird nicht automatisch wiederholt."
+    },
+    "control_busy": {
+      "message": "Das Steuerbit ist bereits gesetzt oder ein anderer Befehl läuft."
+    },
+    "status_changed": {
+      "message": "Die Richtung hat sich geändert oder der Befehl wurde abgebrochen. Es wurde kein Impuls gesendet."
+    },
+    "invalid_device": {
+      "message": "Die Gerätekonfiguration auf ungültige oder doppelte Adressen prüfen."
+    },
+    "read_failed": {
+      "message": "Die SPS-Rückmeldung konnte nicht gelesen werden."
+    },
+    "read_only": {
+      "message": "Nur-Lesen-Modus aktiv. Die Integration sendet keine Schaltbefehle."
+    },
+    "position_disabled": {
+      "message": "Aktiviere zuerst die Schätzung der Öffnungshöhe in den Rollo-Einstellungen."
+    },
+    "position_moving": {
+      "message": "Die Position kann erst korrigiert werden, wenn beide Fahrmeldungen Stillstand bestätigen."
+    },
+    "target_unknown": {
+      "message": "Die Öffnung ist unbekannt. Für eine Zielfahrt ist eine vollständige Fahrt oder eine Korrektur der geschätzten Position nötig."
+    },
+    "target_too_close": {
+      "message": "Die Strecke zum Ziel ist für einen zuverlässigen Stopp zu kurz. Wähle eine weiter entfernte Position."
+    },
+    "target_cancelled": {
+      "message": "Die Zielfahrt wurde abgebrochen. Prüfe die aktuelle Position des Rollos."
+    },
+    "target_failed": {
+      "message": "Die Zielfahrt konnte nicht bestätigt werden. Das Rollo könnte weiterfahren. Prüfe es vor Ort."
+    },
+    "target_disabled": {
+      "message": "Wähle eine Positionsquelle und aktiviere Zielfahrten in den Rollo-Einstellungen."
+    },
+    "sensor_invalid": {
+      "message": "Der Positionswert fehlt, ist ungültig oder zu alt. Prüfe die Quelle vor einer Zielfahrt."
+    },
+    "sensor_moving": {
+      "message": "Eine Zeitgrenze wurde erreicht oder der Messwert bewegt sich vom Ziel weg. Prüfe das Rollo vor Ort."
+    },
+    "sensor_reference": {
+      "message": "Die Position wird vom externen Sensor geliefert. Korrigiere den Wert an der Quelle."
+    },
+    "invalid_target_value": {
+      "message": "Gib eine ganze Zahl zwischen 0 und 100 für die gewünschte Öffnung ein."
+    },
+    "invalid_reference_value": {
+      "message": "Gib die aktuelle Öffnung in Prozent von 0 bis 100 ein."
+    }
+  },
+  "services": {
+    "set_estimated_position": {
+      "name": "Geschätzte Rollo-Position korrigieren",
+      "description": "Übernimmt die beobachtete Öffnung als Referenz für ein stehendes Rollo mit aktiver Höhenschätzung. Das Rollo bleibt stehen.",
+      "fields": {
+        "position": {
+          "name": "Aktuelle Öffnung",
+          "description": "0 % bedeutet vollständig geschlossen, 100 % vollständig geöffnet."
+        }
+      }
+    }
+  }
+}

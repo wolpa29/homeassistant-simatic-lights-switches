@@ -1,96 +1,99 @@
-"""The Simatic (S7) integration.
+"""Simatic (S7) configuration lifecycle."""
 
-One config entry holds the connection to a single PLC and owns one shared
-snap7 client. Lights and switches are added as subentries and all talk to the
-PLC through that same client, so access is serialised with a lock.
-"""
 from __future__ import annotations
 
-import threading
-from collections.abc import Mapping
-from dataclasses import dataclass
-from typing import Any
-
-import snap7
-
+import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import service
+from homeassistant.helpers.typing import ConfigType
 
-from .const import (
-    CONF_LIB,
-    CONF_RACK,
-    CONF_SENSOR_BIT_OFFSET,
-    CONF_SENSOR_DB_NUMBER,
-    CONF_SENSOR_START_OFFSET,
-    CONF_SLOT,
-    DOMAIN,
-)
+from .const import DOMAIN
+from .hub import SimaticHub
+from .validation import endpoint, validate_connection
 
-PLATFORMS = [Platform.LIGHT, Platform.SWITCH]
+PLATFORMS = [Platform.LIGHT, Platform.SWITCH, Platform.BUTTON, Platform.COVER]
 
 
-@dataclass
-class SimaticHub:
-    """The shared snap7 client and a lock to serialise access to it."""
-
-    client: snap7.client.Client
-    lock: threading.Lock
-
-
-def sensor_address(data: Mapping[str, Any]) -> tuple[int, int, int] | None:
-    """Return (db, byte, bit) of the optional status address, or None."""
-    keys = (CONF_SENSOR_DB_NUMBER, CONF_SENSOR_START_OFFSET, CONF_SENSOR_BIT_OFFSET)
-    if all(key in data for key in keys):
-        return data[keys[0]], data[keys[1]], data[keys[2]]
-    return None
-
-
-def _create_client(lib: str | None, host: str, rack: int, slot: int) -> snap7.client.Client:
-    """Build the snap7 client and connect. Runs in the executor.
-
-    Both the constructor (it globs for libsnap7) and connect() block, so this
-    must not run in the event loop.
-    """
-    client = snap7.client.Client(lib)
-    client.connect(host, rack, slot)
-    return client
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Expose a local reference adjustment. This action never moves a motor."""
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        "set_estimated_position",
+        entity_domain=Platform.COVER,
+        schema={
+            vol.Required("position"): vol.All(
+                vol.Any(int, float), vol.Range(min=0, max=100)
+            )
+        },
+        func="async_set_estimated_position",
+    )
+    return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Connect to the PLC and set up the light and switch platforms."""
-    host = entry.data[CONF_HOST]
+async def async_setup_entry(
+    hass: HomeAssistant, entry: ConfigEntry[SimaticHub]
+) -> bool:
+    """Connect only after checking stored settings. Never actuate during setup."""
     try:
-        client = await hass.async_add_executor_job(
-            _create_client,
-            entry.data.get(CONF_LIB),
-            host,
-            entry.data[CONF_RACK],
-            entry.data[CONF_SLOT],
-        )
-    except Exception as err:  # snap7 raises on connection failure
-        raise ConfigEntryNotReady(f"Could not connect to Simatic PLC at {host}: {err}") from err
-    if not client.get_connected():
-        raise ConfigEntryNotReady(f"Could not connect to Simatic PLC at {host}")
+        validate_connection(entry.data)
+    except ValueError as err:
+        raise ConfigEntryError(f"Invalid Simatic configuration: {err}") from err
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = SimaticHub(client, threading.Lock())
+    # Keep the 0.0.3 lookup used by local scripts. Reserve the endpoint before
+    # awaiting I/O so duplicate persisted entries cannot open competing clients.
+    hubs = hass.data.setdefault(DOMAIN, {})
+    if any(other.endpoint == endpoint(entry.data) for other in hubs.values()):
+        raise ConfigEntryError("This Simatic endpoint is already configured")
+    hub = SimaticHub(hass, entry)
+    entry.runtime_data = hubs[entry.entry_id] = hub
+    try:
+        await hub.coordinator.async_config_entry_first_refresh()
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except BaseException:
+        hubs.pop(entry.entry_id, None)
+        await hub.async_close()
+        raise
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    # Reload when devices (subentries) are added, edited or removed.
+    async def stop(_event: Event) -> None:
+        await hub.async_close()
+
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop))
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload the platforms and disconnect from the PLC."""
-    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unloaded:
-        hub: SimaticHub = hass.data[DOMAIN].pop(entry.entry_id)
-        await hass.async_add_executor_job(hub.client.disconnect)
-    return unloaded
+async def async_unload_entry(
+    hass: HomeAssistant, entry: ConfigEntry[SimaticHub]
+) -> bool:
+    """Finish in-flight writes before closing the socket."""
+    hub = entry.runtime_data
+    hub.closing = True
+    try:
+        unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    except BaseException:
+        hub.closing = False
+        raise
+    if not unloaded:
+        hub.closing = False
+        return False
+    await hub.async_close()
+    hass.data[DOMAIN].pop(entry.entry_id, None)
+    return True
 
 
 async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload the entry so added/changed devices take effect."""
-    await hass.config_entries.async_reload(entry.entry_id)
+    """A settings edit must not discard the only timer for a running blind."""
+    hub = entry.runtime_data
+    if hub is None or hub.closing or hub.reload_pending:
+        return
+    hub.reload_pending = True
+    try:
+        await hub.async_wait_for_targets()
+        if not hub.closing and entry.runtime_data is hub:
+            await hass.config_entries.async_reload(entry.entry_id)
+    finally:
+        hub.reload_pending = False

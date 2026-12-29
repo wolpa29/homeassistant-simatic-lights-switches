@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+.test-modules/
+.ruff_cache/

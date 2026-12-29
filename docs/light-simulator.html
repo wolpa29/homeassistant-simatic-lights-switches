@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Simatic · Licht-Simulator</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#eef4f7, #0e181f);
+        --paper: light-dark(#fff, #17262f);
+        --text: light-dark(#142e40, #e6f4fb);
+        --muted: light-dark(#475f70, #bfd0d9);
+        --line: light-dark(#d5e0e6, #38525e);
+        --blue: light-dark(#006a93, #74d8fe);
+        --onblue: light-dark(#fff, #092636);
+        --error: light-dark(#ad3525, #ffb7a5);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(910px, 96%);
+        margin: clamp(10px, 4vw, 48px) auto;
+      }
+      header,
+      .row,
+      .pair,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        margin: 0 6px 20px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 31px);
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      small,
+      p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      p {
+        margin: 10px 0 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--blue);
+      }
+      button,
+      select {
+        min-height: 44px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--blue);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button[aria-pressed="true"],
+      #on {
+        background: var(--blue);
+        color: var(--onblue);
+        border-color: transparent;
+      }
+      article {
+        background: var(--paper);
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      aside,
+      section {
+        padding: clamp(16px, 3vw, 30px);
+        min-width: 0;
+      }
+      aside {
+        text-align: center;
+        background: color-mix(in srgb, var(--blue) 6%, var(--paper));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #scene {
+        width: min(250px, 100%);
+        border-radius: 14px;
+        box-shadow: 0 8px 18px #162b401a;
+      }
+      #lit {
+        opacity: 0;
+        transition: opacity 240ms;
+      }
+      #scene.on #lit {
+        opacity: 1;
+      }
+      #state {
+        font-weight: 680;
+        letter-spacing: -0.035em;
+        font-size: clamp(24px, 3.8vw, 36px);
+        line-height: 1.15;
+      }
+      #wall {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      nav,
+      .pair {
+        align-items: stretch;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      nav button,
+      .pair > * {
+        flex: 1 1 108px;
+        min-width: 0;
+      }
+      button {
+        font-weight: 600;
+        font-size: 15px;
+        padding-inline: 8px;
+      }
+      .pair {
+        margin-top: 15px;
+        align-items: end;
+      }
+      .row {
+        margin: 8px 0;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .row output {
+        color: var(--blue);
+        font-weight: 650;
+      }
+      #panel {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 8px 15px;
+        margin: 15px 0;
+        font-size: 15px;
+      }
+      #message {
+        min-height: 3em;
+        color: var(--text);
+        margin: 10px 0 5px;
+      }
+      #description {
+        min-height: 2.9em;
+      }
+      #err,
+      #message.warn {
+        color: var(--error);
+      }
+      #err:empty {
+        margin: 0;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 550;
+        font-size: 15px;
+      }
+      .pair label,
+      .check {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 12px;
+        cursor: pointer;
+      }
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        margin: 0;
+      }
+      input[type="number"] {
+        display: block;
+        background: var(--paper);
+        width: 100%;
+        border: 1px solid var(--line);
+        padding: 8px;
+        margin-top: 3px;
+        border-radius: 9px;
+      }
+      input:invalid {
+        outline: 2px solid var(--error);
+      }
+      @media (max-width: 680px) {
+        article {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 40% 1fr;
+          gap: 10px;
+        }
+        #scene {
+          grid-row: 1/3;
+          justify-self: center;
+          width: min(100%, 125px);
+        }
+        #state {
+          align-self: end;
+        }
+        #wall {
+          align-self: start;
+        }
+        header {
+          margin-bottom: 12px;
+        }
+        #panel {
+          padding-inline: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #lit {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small data-en="SIMATIC · OFFLINE DEMO">SIMATIC · OFFLINE-DEMO</small>
+          <h1 data-en="Light control">Licht schalten</h1>
+        </div>
+        <select id="lang" aria-label="Sprache / Language">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </header>
+      <article>
+        <aside>
+          <svg
+            id="scene"
+            viewBox="0 0 250 250"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="wallpaint" x2="0" y2="1">
+                <stop stop-color="#213e56" />
+                <stop offset="1" stop-color="#537484" />
+              </linearGradient>
+              <radialGradient id="beam" cx=".5" cy=".35" r=".75">
+                <stop stop-color="#fffdd5" />
+                <stop offset=".37" stop-color="#ffdf94" />
+                <stop offset="1" stop-color="#ea955a" stop-opacity=".18" />
+              </radialGradient>
+              <linearGradient id="dome" x2=".95" y2=".22">
+                <stop stop-color="#5a9ca5" />
+                <stop offset=".4" stop-color="#306b78" />
+                <stop offset="1" stop-color="#16455b" />
+              </linearGradient>
+              <linearGradient id="pot">
+                <stop stop-color="#ebad85" />
+                <stop offset="1" stop-color="#ba674d" />
+              </linearGradient>
+            </defs>
+            <rect width="250" height="250" fill="url(#wallpaint)" />
+            <path fill="#233946" d="M0 208h250v42H0z" />
+            <path fill="#9c8472" d="M0 208h250v9H0z" />
+            <circle cx="125" cy="93" r="13" fill="#c6d6d3" />
+            <g id="lit">
+              <rect width="250" height="208" fill="#dda673" opacity=".38" />
+              <path d="M72 92H178L275 208H-25Z" fill="url(#beam)" />
+              <path fill="#f3bd72" d="M0 208h250v9H0z" />
+              <ellipse cx="125" cy="95" rx="56" ry="3" fill="#ffe8ae" />
+              <circle cx="125" cy="93" r="13" fill="#fffde7" />
+            </g>
+            <path d="M125 0V52" stroke="#1b3444" stroke-width="4" />
+            <rect x="114" y="34" width="22" height="26" rx="4" fill="#d79c63" />
+            <path d="M70 92a55 45 0 0 1 110 0Z" fill="url(#dome)" />
+            <path d="M69 92h112" stroke="#11364a" stroke-width="5" stroke-linecap="round" />
+            <ellipse cx="67" cy="207" rx="56" ry="3" fill="#203849" opacity=".33" />
+            <rect x="23" y="195" width="78" height="13" rx="4" fill="#b75743" />
+            <rect x="29" y="198" width="72" height="7" rx="2" fill="#ebd2b2" />
+            <rect x="34" y="184" width="75" height="11" rx="3" fill="#24596b" />
+            <rect x="34" y="187" width="69" height="5" rx="1" fill="#e8d4b8" />
+            <rect x="30" y="175" width="65" height="9" rx="3" fill="#eaaf55" />
+            <path d="M40 179h24" stroke="#96653b" stroke-width="2" />
+            <ellipse cx="191" cy="207" rx="36" ry="3" fill="#203849" opacity=".33" />
+            <g stroke="#1c5050" stroke-width="3" fill="none">
+              <path d="M187 183q-2-29-24-45M188 184q1-25 12-36M188 183q0-26 26-11" />
+            </g>
+            <path fill="#2b7567" d="M178 157q3-24-30-29 3 30 30 29m15 4q27-4 23-33-30 6-23 33" />
+            <path fill="#5c9874" d="M177 171q-10-19-33-8 19 20 33 8m16 0q28-14 32 12-18 3-32-12" />
+            <path fill="url(#pot)" d="M166 179h43l-5 24q-1 5-6 5h-21q-5 0-6-5Z" />
+            <rect x="164" y="175" width="47" height="8" rx="2.5" fill="#de8b66" />
+          </svg>
+          <div id="state"></div>
+          <button id="wall">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              width="20"
+              height="20"
+              aria-hidden="true"
+            >
+              <rect x="2" y="2" width="16" height="16" rx="3" />
+              <rect x="6" y="5" width="8" height="10" rx="1" />
+              <path d="M8 12H12" />
+            </svg>
+            <span data-en="Wall switch">Wandtaster</span>
+          </button>
+        </aside>
+        <section>
+          <nav>
+            <button id="single" aria-pressed="true" data-en="One button">Ein Taster</button>
+            <button id="separate" aria-pressed="false" data-en="Separate on / off">
+              Ein / Aus getrennt
+            </button>
+          </nav>
+          <p id="description"></p>
+          <div class="pair">
+            <button id="on" data-en="Turn on">Einschalten</button>
+            <button id="off" data-en="Turn off">Ausschalten</button>
+          </div>
+          <div id="panel">
+            <div class="row">
+              <span data-en="Pulses from HA">Impulse von HA</span><output id="count"></output>
+            </div>
+            <div class="row">
+              <span data-en="Last control bit">Letztes Steuerbit</span><output id="bit"></output>
+            </div>
+            <div class="row">
+              <span data-en="Feedback bit">Rückmeldebit</span><output id="feedback"></output>
+            </div>
+            <div class="row"><span>Home Assistant</span><output id="ha"></output></div>
+            <p id="message" role="status"></p>
+          </div>
+          <details>
+            <summary data-en="Feedback and timeout">Rückmeldung und Bestätigungszeit</summary>
+            <label class="check">
+              <input id="invert" type="checkbox" />
+              <span data-en="Invert feedback (0 = on)">Rückmeldung invertieren (0 = Ein)</span>
+            </label>
+            <div class="pair">
+              <label>
+                <span data-en="Timeout (s)">Bestätigungszeit (s)</span>
+                <input
+                  id="timeout"
+                  type="number"
+                  min="0.1"
+                  max="30"
+                  value="2.5"
+                  step="0.1"
+                  required
+                />
+              </label>
+              <label>
+                <span data-en="Simulated delay (s)">Simulierte Verzögerung (s)</span>
+                <input id="delay" type="number" min="0" max="5" value="0.3" step="0.1" required />
+              </label>
+            </div>
+            <p
+              data-en="Try a 3 s delay and a 2.5 s timeout. The light changes before Home Assistant receives confirmation."
+            >
+              Probiere 3 s Verzögerung bei 2,5 s Bestätigungszeit. Das Licht reagiert, bevor die
+              Rückmeldung in Home Assistant ankommt.
+            </p>
+          </details>
+          <p id="err" role="alert"></p>
+        </section>
+      </article>
+      <p data-en="Simulated bits and timings. No connection to a PLC or Home Assistant.">
+        Beispielwerte für Bits und Zeiten. Keine Verbindung zu einer SPS oder zu Home Assistant.
+      </p>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const t = (de, en) => ($("lang").value === "en" ? en : de);
+      let lamp = false,
+        confirmed = false,
+        separate = false,
+        pending = false;
+      let count = 0,
+        bit = "—",
+        message = "initial";
+      const messages = {
+        initial: [
+          "Drücke zweimal auf Einschalten oder zweimal auf Ausschalten. Beim zweiten Mal bleibt der Zähler gleich.",
+          "Press Turn on or Turn off twice. The second press leaves the pulse count unchanged.",
+        ],
+        same: [
+          "Ziel bereits erreicht. Home Assistant sendet keinen weiteren Impuls.",
+          "Target already reached. Home Assistant sends no further pulse.",
+        ],
+        waiting: [
+          "Ein Impuls gesendet. Home Assistant wartet auf die Rückmeldung.",
+          "One pulse sent. Home Assistant is waiting for feedback.",
+        ],
+        timeout: [
+          "Zeit abgelaufen. Kein weiterer Impuls, solange die Bestätigung fehlt.",
+          "Timed out. No further pulse while confirmation is missing.",
+        ],
+        late: [
+          "Rückmeldung nach Fristablauf eingetroffen. Der Impuls wurde nicht wiederholt.",
+          "Feedback arrived after the timeout. The pulse was not repeated.",
+        ],
+        done: [
+          "Rückmeldung bestätigt. Drücke dieselbe Taste erneut und beobachte den Impulszähler.",
+          "Feedback confirmed. Press the same button again and watch the pulse count.",
+        ],
+        wall: [
+          "Am Wandtaster umgeschaltet. Home Assistant übernimmt die Rückmeldung ohne eigenen Impuls.",
+          "Switched at the wall. Home Assistant follows the feedback without sending a pulse.",
+        ],
+        config: [
+          "Das Rückmeldebit zeigt den Rohwert. Home Assistant berücksichtigt die gewählte Zuordnung.",
+          "The feedback bit shows the raw value. Home Assistant applies the selected mapping.",
+        ],
+      };
+      function render() {
+        const valid = $("timeout").validity.valid && $("delay").validity.valid;
+        $("err").textContent = valid
+          ? ""
+          : t(
+              "Bestätigungszeit 0,1–30 s, Verzögerung 0–5 s. Verwende Schritte von 0,1 s.",
+              "Timeout 0.1–30 s, delay 0–5 s. Use 0.1 s steps.",
+            );
+        $("scene").classList.toggle("on", lamp);
+        $("state").textContent = lamp ? t("Licht an", "Light on") : t("Licht aus", "Light off");
+        $("ha").textContent = confirmed ? t("Ein", "On") : t("Aus", "Off");
+        $("feedback").textContent = Number(confirmed !== $("invert").checked);
+        $("count").textContent = count;
+        $("bit").textContent = bit;
+        $("single").setAttribute("aria-pressed", String(!separate));
+        $("separate").setAttribute("aria-pressed", String(separate));
+        $("description").textContent = separate
+          ? t(
+              "Ein Impuls auf Bit 5 schaltet ein. Ein Impuls auf Bit 6 schaltet aus.",
+              "A pulse on bit 5 turns the light on. A pulse on bit 6 turns it off.",
+            )
+          : t(
+              "Ein Impuls auf Bit 5 wechselt zwischen Ein und Aus. Home Assistant prüft vorher den Zustand.",
+              "A pulse on bit 5 toggles the light. Home Assistant checks the state first.",
+            );
+        $("message").textContent = t(...messages[message]);
+        $("message").classList.toggle("warn", message === "timeout");
+        for (const id of ["single", "separate", "wall", "invert", "timeout", "delay"])
+          $(id).disabled = pending;
+        $("on").disabled = $("off").disabled = pending || !valid;
+      }
+      function send(target) {
+        if (target === confirmed) {
+          message = "same";
+          render();
+          return;
+        }
+        count++;
+        bit = separate && !target ? "DB12.DBX3.6" : "DB12.DBX3.5";
+        lamp = target;
+        pending = true;
+        message = "waiting";
+        render();
+        const delay = $("delay").valueAsNumber * 1000;
+        const timeout = $("timeout").valueAsNumber * 1000;
+        if (delay > timeout)
+          setTimeout(() => {
+            message = "timeout";
+            render();
+          }, timeout);
+        setTimeout(() => {
+          confirmed = lamp;
+          pending = false;
+          message = delay > timeout ? "late" : "done";
+          render();
+        }, delay);
+      }
+      function changeLanguage() {
+        const lang = $("lang").value;
+        document.documentElement.lang = lang;
+        document.title = t("Simatic · Licht-Simulator", "Simatic · Light simulator");
+        document.querySelectorAll("[data-en]").forEach((el) => {
+          el.dataset.de ??= el.textContent.trim();
+          el.textContent = el.dataset[lang];
+        });
+        render();
+      }
+      $("lang").value = location.hash === "#en" ? "en" : "de";
+      $("lang").onchange = changeLanguage;
+      $("on").onclick = () => send(true);
+      $("off").onclick = () => send(false);
+      $("wall").onclick = () => {
+        confirmed = lamp = !lamp;
+        message = "wall";
+        render();
+      };
+      $("single").onclick = $("separate").onclick = (event) => {
+        separate = event.currentTarget.id === "separate";
+        message = "initial";
+        render();
+      };
+      $("invert").onchange = () => {
+        message = "config";
+        render();
+      };
+      $("timeout").oninput = $("delay").oninput = render;
+      changeLanguage();
+    </script>
+  </body>
+</html>

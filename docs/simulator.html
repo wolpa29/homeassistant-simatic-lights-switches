@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Simatic · Rollo-Simulator</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#eef4f7, #0e181f);
+        --paper: light-dark(#fff, #17262f);
+        --text: light-dark(#142e40, #e6f4fb);
+        --muted: light-dark(#475f70, #bfd0d9);
+        --line: light-dark(#d5e0e6, #38525e);
+        --blue: light-dark(#006a93, #74d8fe);
+        --onblue: light-dark(#fff, #092636);
+        --warm: light-dark(#b56311, #f7bc6c);
+        --error: light-dark(#ad3525, #ffb7a5);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(910px, 96%);
+        margin: clamp(10px, 4vw, 48px) auto;
+      }
+      header,
+      .row,
+      .pair,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        margin: 0 6px 20px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: clamp(23px, 3vw, 31px);
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      small,
+      p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      p {
+        margin: 10px 0 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--blue);
+      }
+      button,
+      select {
+        min-height: 44px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--blue);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button[aria-pressed="true"],
+      #run {
+        background: var(--blue);
+        color: var(--onblue);
+        border-color: transparent;
+      }
+      article {
+        background: var(--paper);
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      aside,
+      section {
+        padding: clamp(16px, 3vw, 30px);
+        min-width: 0;
+      }
+      aside {
+        text-align: center;
+        background: color-mix(in srgb, var(--blue) 6%, var(--paper));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .window {
+        width: min(222px, 85%);
+        border: 8px solid light-dark(#fff, #708594);
+        box-shadow:
+          0 7px 22px #142e4021,
+          0 0 0 1px var(--line);
+        border-radius: 5px;
+        position: relative;
+        overflow: hidden;
+      }
+      .window svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .window.invalid svg {
+        visibility: hidden;
+      }
+      .window.invalid:after {
+        content: "?";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 34px;
+        color: var(--muted);
+      }
+      #blind {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 26%;
+        background: repeating-linear-gradient(#354f61 0, #527589 1px, #426279 9px, #294757 10px);
+        box-shadow: 0 3px 7px #1228365c;
+        overflow: hidden;
+      }
+      #blind:after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 5px;
+        background: #1f4257;
+      }
+      #percent {
+        font-weight: 680;
+        letter-spacing: -0.04em;
+        font-size: clamp(30px, 4vw, 40px);
+        line-height: 1.15;
+      }
+      #metric {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      #caption {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--blue);
+      }
+      nav {
+        gap: 6px;
+        margin-bottom: 20px;
+      }
+      nav button {
+        flex: 1;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .row {
+        margin-top: 9px;
+      }
+      .row output,
+      .strong {
+        font-weight: 650;
+        color: var(--blue);
+      }
+      input:invalid {
+        outline: 2px solid var(--error);
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 0;
+        min-height: 32px;
+        cursor: pointer;
+      }
+      input[type="number"] {
+        background: var(--paper);
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 6px 9px;
+        margin-top: 3px;
+      }
+      .pair {
+        align-items: flex-end;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .pair label {
+        flex: 1 1 98px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      details {
+        margin-top: 12px;
+        border-block: 1px solid var(--line);
+        padding: 11px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 550;
+        font-size: 15px;
+      }
+      #total {
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      .bar {
+        margin: 6px 0;
+        height: 9px;
+        background: var(--line);
+        border-radius: 7px;
+        display: flex;
+        overflow: hidden;
+      }
+      #wait {
+        background: var(--warm);
+      }
+      #travel {
+        background: var(--blue);
+      }
+      #run {
+        width: 100%;
+        margin-top: 14px;
+        font-weight: 650;
+      }
+      #err {
+        color: var(--error);
+      }
+      #err:empty {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 680px) {
+        article {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 42% 1fr;
+          gap: 8px 12px;
+        }
+        .window {
+          grid-row: 1/4;
+          max-width: 122px;
+          grid-column: 1;
+          justify-self: center;
+          border-width: 5px;
+        }
+        #caption {
+          align-self: end;
+        }
+        #metric {
+          align-self: start;
+        }
+        header {
+          margin-bottom: 10px;
+        }
+        nav button {
+          padding-inline: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small data-en="SIMATIC · OFFLINE DEMO">SIMATIC · OFFLINE-DEMO</small>
+          <h1 data-en="Blind position">Öffnung des Rollos</h1>
+        </div>
+        <select id="lang" aria-label="Sprache / Language">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </header>
+      <article>
+        <aside aria-label="Position">
+          <div id="caption"></div>
+          <div class="window" aria-hidden="true">
+            <svg viewBox="0 0 220 262" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky" x2="0" y2="1">
+                  <stop stop-color="#6ac6f1" />
+                  <stop offset=".62" stop-color="#fff3cd" />
+                </linearGradient>
+                <linearGradient id="lake" x2="0" y2="1">
+                  <stop stop-color="#9adad9" />
+                  <stop offset="1" stop-color="#35889b" />
+                </linearGradient>
+                <path id="pine" d="M0 0l-7 17h3l-7 12h5l-8 13h28L6 29h5L4 17h3Z" />
+              </defs>
+              <path fill="url(#sky)" d="M0 0h220v262H0z" />
+              <circle cx="155" cy="106" r="20" fill="#fffbdb" />
+              <path d="M0 138 33 101 60 124 86 110 147 155 201 107 220 117V200H0Z" fill="#96bfd2" />
+              <path d="m0 142 44 14 67-45 54 49 55-32v71H0Z" fill="#6796ac" />
+              <path d="M0 135q46 7 90 40l130-17v43H0Z" fill="#458287" />
+              <path d="M0 184h220v78H0Z" fill="url(#lake)" />
+              <path
+                d="M42 194h52m-30 6h61m9 12h38m-81 17h22m-83-9h24"
+                stroke="#fefce2"
+                stroke-width="2"
+                opacity=".69"
+                stroke-linecap="round"
+              />
+              <path d="m220 169-104 16 104 9ZM0 197l68 8-68 9Z" fill="#356e73" />
+              <g fill="#356e73">
+                <use href="#pine" x="188" y="146" />
+                <use href="#pine" x="207" y="139" />
+                <use href="#pine" x="17" y="165" />
+              </g>
+              <path d="M0 214q36 8 71 48H0Zm220 1q-39 9-81 47h81Z" fill="#1e565c" />
+              <g fill="#174550">
+                <use href="#pine" transform="translate(6 155) scale(2.4)" />
+                <use href="#pine" transform="translate(28 187) scale(1.7)" />
+                <use href="#pine" transform="translate(193 202) scale(1.4)" />
+                <use href="#pine" transform="translate(216 151) scale(2.6)" />
+              </g>
+            </svg>
+            <div id="blind"></div>
+          </div>
+          <output id="percent" aria-live="off"></output>
+          <div id="metric"></div>
+        </aside>
+        <section>
+          <nav>
+            <button id="timing" aria-pressed="true" data-en="Travel time">Fahrzeiten</button>
+            <button id="external" aria-pressed="false" data-en="External sensor">
+              Externer Sensor
+            </button>
+          </nav>
+          <div id="times">
+            <div class="row">
+              <label for="start" data-en="Start">Start</label><output id="sv"></output>
+            </div>
+            <input id="start" type="range" min="0" max="100" value="22" />
+            <div class="row">
+              <label for="goal" data-en="Target">Ziel</label><output id="gv"></output>
+            </div>
+            <input id="goal" type="range" min="0" max="100" value="74" />
+            <div class="pair">
+              <label
+                ><span data-en="Full opening (s)">Öffnen (s)</span
+                ><input id="up" type="number" min="1" max="900" step="any" value="59.05" required
+              /></label>
+              <label
+                ><span data-en="Full closing (s)">Schließen (s)</span
+                ><input id="down" type="number" min="1" max="900" step="any" value="59.05" required
+              /></label>
+            </div>
+            <details>
+              <summary data-en="Start delays">Anlaufzeiten</summary>
+              <div class="pair">
+                <label
+                  ><span data-en="Every start (s)">Jeder Start (s)</span
+                  ><input id="base" type="number" min="0" max="30" step="any" value="0" required
+                /></label>
+                <label
+                  ><span data-en="From 0% (s)">Ab 0 % (s)</span
+                  ><input
+                    id="bottom"
+                    type="number"
+                    min="0"
+                    max="30"
+                    step="any"
+                    value="0.5"
+                    required
+                /></label>
+                <label
+                  ><span data-en="From 100% (s)">Ab 100 % (s)</span
+                  ><input id="top" type="number" min="0" max="30" step="any" value="0" required
+                /></label>
+              </div>
+              <p
+                data-en="Each start includes the base delay. Starting at an end stop also adds the delay for that end."
+              >
+                Bei jedem Start gilt die Grundzeit. Nur aus einer Endlage kommt der jeweilige
+                Zuschlag hinzu.
+              </p>
+            </details>
+          </div>
+          <div id="sensor" hidden>
+            <div class="pair">
+              <label
+                ><span data-en="Fully closed">Ganz geschlossen</span
+                ><input id="closed" type="number" value="100" step="any" required
+              /></label>
+              <label
+                ><span data-en="Fully open">Ganz offen</span
+                ><input id="open" type="number" value="0" step="any" required
+              /></label>
+            </div>
+            <div class="row">
+              <label for="raw" data-en="Sensor reading">Sensorwert</label><output id="rv"></output>
+            </div>
+            <input id="raw" type="range" min="0" max="100" step="any" value="20" />
+            <p
+              data-en="The end readings define the scale. For a sensor that measures percent closed, 20 means 80% open."
+            >
+              Die beiden Endwerte bestimmen die Skala. Zählt der Sensor den geschlossenen Anteil,
+              bedeuten 20 bereits 80 % offen.
+            </p>
+          </div>
+          <div class="pair">
+            <label
+              ><span data-en="Clear height when fully open (cm)"
+                >Höhe bei vollständig geöffnetem Rollo (cm)</span
+              ><input
+                id="height"
+                type="number"
+                min="0.01"
+                max="2000"
+                step="any"
+                value="235"
+                required
+            /></label>
+          </div>
+          <p id="err" role="alert"></p>
+          <div id="result">
+            <div class="row">
+              <span data-en="Time until stop">Zeit bis zum Stopp</span
+              ><output id="total" aria-live="polite"></output>
+            </div>
+            <div class="bar" aria-hidden="true">
+              <div id="wait"></div>
+              <div id="travel"></div>
+            </div>
+            <small id="breakdown"></small>
+            <button id="run"></button>
+          </div>
+        </section>
+      </article>
+      <p id="note"></p>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const val = (id) => $(id).valueAsNumber;
+      let external = false,
+        frame = 0,
+        plan,
+        lang;
+      const t = (de, en) => (lang === "en" ? en : de);
+      const num = (n, d = 1) => n.toLocaleString(lang, { maximumFractionDigits: d });
+      const pct = (n) => num(n) + t(" %", "%");
+      function show(n, caption) {
+        $("caption").textContent = caption;
+        $("blind").parentElement.classList.toggle("invalid", n === null);
+        $("blind").hidden = n === null;
+        $("blind").style.height = 100 - n + "%";
+        $("percent").textContent = n === null ? "—" : pct(n) + t(" offen", " open");
+        $("metric").textContent =
+          n === null
+            ? "—"
+            : num((n * val("height")) / 100) +
+              " cm · " +
+              pct(100 - n) +
+              t(" geschlossen", " closed");
+      }
+      function button() {
+        $("run").textContent = frame
+          ? t("Stopp", "Stop")
+          : t("Fahrt simulieren · 8×", "Simulate travel · 8×");
+      }
+      function preview() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        button();
+        $("err").textContent = "";
+        $("timing").setAttribute("aria-pressed", String(!external));
+        $("external").setAttribute("aria-pressed", String(external));
+        $("sensor").hidden = !external;
+        $("times").hidden = external;
+        $("result").hidden = external;
+        $("height").min = external ? "0" : "0.01";
+        $("note").textContent = external
+          ? t(
+              "Lineare Umrechnung eines gültigen Messwerts. Keine Verbindung zu einem echten Sensor.",
+              "Linear mapping of a valid reading. No real sensor is connected.",
+            )
+          : t(
+              "Rechenbeispiel ab bestätigter Fahrmeldung. Impulsdauer, Übertragungszeit und Nachlauf sind nicht enthalten.",
+              "Example from confirmed motion. Excludes pulse duration, communication time and mechanical overrun.",
+            );
+        $("sv").textContent = pct(val("start"));
+        $("gv").textContent = pct(val("goal"));
+        const invalid = [...document.querySelectorAll("section input[type=number]")].find(
+          (el) => !el.closest("[hidden]") && !el.validity.valid,
+        );
+        const a = val("closed"),
+          b = val("open");
+        if (
+          invalid ||
+          (external &&
+            (a === b || !Number.isFinite(b - a) || Math.max(Math.abs(a), Math.abs(b)) > 1e100))
+        ) {
+          $("err").textContent = invalid
+            ? t("Prüfe den markierten Zahlenwert.", "Check the highlighted number.")
+            : t(
+                "Wähle zwei verschiedene, gültige Endwerte.",
+                "Choose two distinct, valid end readings.",
+              );
+          $("result").hidden = true;
+          $("raw").disabled = true;
+          $("rv").textContent = "—";
+          show(null, t("Position unbekannt", "Position unknown"));
+          return;
+        }
+        if (external) {
+          $("raw").disabled = false;
+          const old = val("raw");
+          $("raw").min = Math.min(a, b);
+          $("raw").max = Math.max(a, b);
+          $("raw").value = old;
+          const raw = val("raw");
+          $("rv").textContent = num(raw, 3);
+          const pos = ((raw - a) / (b - a)) * 100;
+          show(pos, t("Messwert", "Reading"));
+          if (!val("height"))
+            $("metric").textContent = pct(100 - pos) + t(" geschlossen", " closed");
+          return;
+        }
+        const start = val("start"),
+          goal = val("goal"),
+          distance = goal - start;
+        const seconds = (Math.abs(distance) * val(distance > 0 ? "up" : "down")) / 100;
+        const delay = distance
+          ? val("base") + (start === 0 ? val("bottom") : start === 100 ? val("top") : 0)
+          : 0;
+        const total = seconds + delay;
+        plan = { start, goal, distance, seconds, delay, total };
+        show(goal, t("Zielposition", "Target position"));
+        $("total").textContent = num(total, 3) + " s";
+        $("breakdown").textContent =
+          num(delay, 3) +
+          t(" s Anlauf + ", " s delay + ") +
+          num(seconds, 3) +
+          t(" s Fahrt", " s travel");
+        $("wait").style.width = (total ? (100 * delay) / total : 0) + "%";
+        $("travel").style.width = (total ? (100 * seconds) / total : 0) + "%";
+        const tooShort = distance !== 0 && seconds < 0.1;
+        $("run").disabled = !distance || tooShort;
+        if (tooShort)
+          $("err").textContent = t(
+            "Der Weg ist für den Beispielimpuls von 100 ms zu kurz. Wähle ein weiter entferntes Ziel.",
+            "Travel is too short for the example 100 ms pulse. Choose a more distant target.",
+          );
+        if (!distance) $("run").textContent = t("Ziel bereits erreicht", "Already at the target");
+      }
+      function changeLanguage() {
+        lang = $("lang").value;
+        document.documentElement.lang = lang;
+        document.title = t("Simatic · Rollo-Simulator", "Simatic · Blind simulator");
+        document.querySelectorAll("[data-en]").forEach((el) => {
+          el.dataset.de ??= el.textContent;
+          el.textContent = el.dataset[lang];
+        });
+        preview();
+      }
+      $("lang").value = location.hash === "#en" ? "en" : "de";
+      $("lang").onchange = changeLanguage;
+      $("external").onclick = () => {
+        external = true;
+        preview();
+      };
+      $("timing").onclick = () => {
+        external = false;
+        preview();
+      };
+      document.querySelectorAll("input").forEach((el) => el.addEventListener("input", preview));
+      $("run").onclick = () => {
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          button();
+          $("caption").textContent = t("Gestoppt", "Stopped");
+          return;
+        }
+        const began = performance.now(),
+          p = plan;
+        function tick(now) {
+          const sec = Math.max(0, (now - began) * 0.008);
+          const done = sec >= p.total;
+          const pos = done
+            ? p.goal
+            : p.start + (p.distance * Math.max(sec - p.delay, 0)) / p.seconds;
+          show(
+            pos,
+            done
+              ? t("Ziel erreicht", "Target reached")
+              : sec < p.delay
+                ? t("Anlauf", "Starting")
+                : p.distance > 0
+                  ? t("Öffnet", "Opening")
+                  : t("Schließt", "Closing"),
+          );
+          frame = done ? 0 : requestAnimationFrame(tick);
+          if (done) button();
+        }
+        tick(began);
+        button();
+      };
+      changeLanguage();
+    </script>
+  </body>
+</html>

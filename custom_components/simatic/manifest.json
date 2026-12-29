@@ -3,9 +3,10 @@
   "name": "Simatic (S7)",
   "codeowners": ["@wolpa29"],
   "config_flow": true,
-  "dependencies": [],
   "documentation": "https://github.com/wolpa29/homeassistant-simatic-lights-switches",
+  "integration_type": "hub",
   "iot_class": "local_polling",
-  "requirements": ["python-snap7>=3.0"],
-  "version": "0.0.3"
+  "issue_tracker": "https://github.com/wolpa29/homeassistant-simatic-lights-switches/issues",
+  "requirements": ["python-snap7==3.9.1"],
+  "version": "0.1.0"
 }

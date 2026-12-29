@@ -1,5 +1,4 @@
 {
   "name": "Simatic (S7) Lights & Switches",
-  "render_readme": true,
-  "homeassistant": "2025.3.0"
+  "homeassistant": "2025.11.0"
 }

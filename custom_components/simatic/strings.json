@@ -2,89 +2,559 @@
   "config": {
     "step": {
       "user": {
-        "title": "Simatic PLC connection",
+        "title": "Connect to a Simatic PLC",
         "data": {
-          "host": "Host / IP address",
-          "rack": "Rack",
-          "slot": "Slot",
-          "lib": "Path to libsnap7 (optional)"
-        }
+          "host": "Hostname or IPv4 address",
+          "rack": "Rack (0–7)",
+          "slot": "Slot (0–31)",
+          "write_mode": "Access"
+        },
+        "data_description": {
+          "write_mode": "Start with Read only. This also blocks Stop. Byte writes the entire control byte. Single bit requires PLC support."
+        },
+        "description": "Use the rack and slot from the PLC configuration. Testing the connection sends no control commands."
       },
       "reconfigure": {
-        "title": "Simatic PLC connection",
+        "title": "Edit PLC connection",
         "data": {
-          "host": "Host / IP address",
-          "rack": "Rack",
-          "slot": "Slot",
-          "lib": "Path to libsnap7 (optional)"
+          "host": "Hostname or IPv4 address",
+          "rack": "Rack (0–7)",
+          "slot": "Slot (0–31)",
+          "write_mode": "Access"
+        },
+        "data_description": {
+          "write_mode": "Start with Read only. This also blocks Stop. Byte writes the entire control byte. Single bit requires PLC support."
+        },
+        "description": "Use the rack and slot from the PLC configuration. Testing the connection sends no control commands."
+      },
+      "observe": {
+        "title": "Observe PLC",
+        "description": "**Read only** is locked in this test build. Stop commands are also blocked. Your stored write method stays unchanged.",
+        "data": {
+          "host": "Hostname or IPv4 address",
+          "rack": "Rack (0–7)",
+          "slot": "Slot (0–31)"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the PLC. Check the address, rack and slot.",
+      "invalid_host": "Enter a hostname or IPv4 address without a port.",
+      "invalid_rack_slot": "Use rack 0–7 and slot 0–31.",
+      "invalid_write_mode": "Select a write method."
+    },
+    "abort": {
+      "already_configured": "This PLC, rack and slot are already configured."
     }
   },
   "config_subentries": {
     "light": {
-      "title": "Light",
+      "entry_type": "Light",
       "initiate_flow": {
         "user": "Add light"
       },
-      "entry_type": "Light",
       "step": {
         "user": {
           "title": "Add light",
           "data": {
             "name": "Name",
-            "db_number": "DB number",
-            "start_offset": "Byte offset",
-            "bit_offset": "Bit offset",
-            "sensor_db_number": "Status DB number (optional)",
-            "sensor_start_offset": "Status byte offset (optional)",
-            "sensor_bit_offset": "Status bit offset (optional)"
-          }
+            "mode": "Control mode",
+            "sensor_area": "Feedback"
+          },
+          "data_description": {
+            "mode": "A maintained bit stays set while on. With “Always send a pulse”, even an Off command can turn the light on.",
+            "sensor_area": "Both button modes need a separate status bit in DB or PA."
+          },
+          "description": "Step 1 · Choose how the PLC controls this light."
         },
         "reconfigure": {
           "title": "Edit light",
           "data": {
             "name": "Name",
-            "db_number": "DB number",
-            "start_offset": "Byte offset",
-            "bit_offset": "Bit offset",
-            "sensor_db_number": "Status DB number (optional)",
-            "sensor_start_offset": "Status byte offset (optional)",
-            "sensor_bit_offset": "Status bit offset (optional)"
+            "mode": "Control mode",
+            "sensor_area": "Feedback"
+          },
+          "data_description": {
+            "mode": "A maintained bit stays set while on. With “Always send a pulse”, even an Off command can turn the light on.",
+            "sensor_area": "Both button modes need a separate status bit in DB or PA."
+          },
+          "description": "Step 1 · Choose how the PLC controls this light."
+        },
+        "control": {
+          "title": "Control address",
+          "description": "**{name} · Step 2 of {steps}**\n\nFor separate buttons, enter **On** first. Example for DB12.DBX3.5 → DB 12, byte 3, bit 5.",
+          "data": {
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)",
+            "pulse_ms": "Pulse duration (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "How long to hold the bit (10–2000 ms). Both buttons use the same duration."
+          }
+        },
+        "off_control": {
+          "title": "Set up the Off button",
+          "description": "**{name} · Step 3 of 4**\n\n**On** uses **{command}**. Choose a different bit for **Off**. Both pulses last {duration} ms.",
+          "data": {
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)"
+          }
+        },
+        "feedback": {
+          "title": "Feedback",
+          "description": "**{name} · Step {steps} of {steps}**\n\nControl via **{command}**. Where in **{area}** does the PLC report the light state?",
+          "data": {
+            "sensor_db_number": "Feedback DB (1–65535)",
+            "sensor_start_offset": "Feedback byte",
+            "sensor_bit_offset": "Feedback bit (0–7)"
+          },
+          "data_description": {
+            "sensor_bit_offset": "Example for 7.2 → byte 7, bit 2. By default, 1 means on and 0 means off."
+          },
+          "sections": {
+            "feedback_options": {
+              "name": "Advanced feedback settings",
+              "data": {
+                "invert_feedback": "Invert feedback",
+                "confirm_timeout": "Confirmation timeout"
+              },
+              "data_description": {
+                "invert_feedback": "Enable if the PLC reports 0 when the light is on. The control bit stays unchanged.",
+                "confirm_timeout": "How long Home Assistant waits for the requested state. Increase only for slow feedback."
+              }
+            }
           }
         }
+      },
+      "error": {
+        "invalid_name": "Enter a name.",
+        "invalid_control": "Check the control address. Use DB 1–65535, byte 0–2097151 and bit 0–7.",
+        "invalid_duration": "Use a pulse duration of 10–2000 ms.",
+        "duplicate_control": "This control bit is already in use. Separate On and Off buttons need different addresses.",
+        "invalid_mode": "Select a control mode and feedback area.",
+        "missing_status": "Choose DB or PA feedback for this button mode.",
+        "invalid_status": "Check the feedback byte (0–2097151), bit (0–7) and, for DB feedback, the DB number (1–65535).",
+        "status_is_command": "The feedback bit must be different from every control bit used for this light.",
+        "db_range": "Enter a whole DB number from 1 to 65535.",
+        "byte_range": "Enter a whole byte offset from 0 to 2097151.",
+        "bit_range": "Enter a whole bit offset from 0 to 7.",
+        "invalid_off_control": "Enter a dedicated DB address for Off.",
+        "invalid_timeout": "Choose a confirmation timeout from 0.1 to 30 seconds.",
+        "invalid_inversion": "Check whether feedback should be inverted."
+      },
+      "abort": {
+        "changed": "This entry has changed. Open it again."
       }
     },
     "switch": {
-      "title": "Switch / blind",
+      "entry_type": "Switch",
       "initiate_flow": {
-        "user": "Add switch / blind"
+        "user": "Add switch"
       },
-      "entry_type": "Switch / blind",
       "step": {
         "user": {
-          "title": "Add switch / blind",
+          "title": "Add switch",
           "data": {
             "name": "Name",
-            "db_number": "DB number",
-            "start_offset": "Byte offset",
-            "bit_offset": "Bit offset",
-            "sensor_db_number": "Status DB number (unused for switches)",
-            "sensor_start_offset": "Status byte offset (optional, read from PA)",
-            "sensor_bit_offset": "Status bit offset (optional, read from PA)"
+            "mode": "Control mode",
+            "sensor_area": "Feedback"
+          },
+          "data_description": {
+            "mode": "Target state checks feedback first. Pulse also sends a press on Off. A maintained bit stays set until switched off.",
+            "sensor_area": "Where does the PLC report the state? Target state needs a separate DB or PA bit."
           }
         },
         "reconfigure": {
-          "title": "Edit switch / blind",
+          "title": "Edit switch",
           "data": {
             "name": "Name",
-            "db_number": "DB number",
-            "start_offset": "Byte offset",
-            "bit_offset": "Bit offset",
-            "sensor_db_number": "Status DB number (unused for switches)",
-            "sensor_start_offset": "Status byte offset (optional, read from PA)",
-            "sensor_bit_offset": "Status bit offset (optional, read from PA)"
+            "mode": "Control mode",
+            "sensor_area": "Feedback"
+          },
+          "data_description": {
+            "mode": "Target state checks feedback first. Pulse also sends a press on Off. A maintained bit stays set until switched off.",
+            "sensor_area": "Where does the PLC report the state? Target state needs a separate DB or PA bit."
           }
+        },
+        "control": {
+          "title": "Control address",
+          "description": "**{name} · Step 2 of {steps}**\n\nExample for DB12.DBX3.5 → DB 12, byte 3, bit 5. Use your PLC’s address.",
+          "data": {
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)",
+            "pulse_ms": "Pulse duration (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "How long the control bit stays on. Use the pulse duration of the existing button."
+          }
+        },
+        "feedback": {
+          "title": "Feedback",
+          "description": "**{name} · Step 3 of 3**\n\nThe command goes to **{command}**. Enter the reported state from **{area}** here.",
+          "data": {
+            "sensor_db_number": "Feedback DB (1–65535)",
+            "sensor_start_offset": "Feedback byte",
+            "sensor_bit_offset": "Feedback bit (0–7)",
+            "group_command": "Group control for several blinds"
+          },
+          "data_description": {
+            "group_command": "Enable only for a verified group command. This switch is then hidden when pairing an individual blind.",
+            "sensor_bit_offset": "Example for byte 7, bit 2 → 7.2. Channels can use different bits of the same byte."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Enter a name.",
+        "invalid_control": "Check the control address. Use DB 1–65535, byte 0–2097151 and bit 0–7.",
+        "invalid_duration": "Use a pulse duration of 10–2000 ms.",
+        "duplicate_control": "Another channel already uses this control bit.",
+        "invalid_mode": "Select a control mode and feedback area.",
+        "missing_status": "Target control requires a complete feedback address.",
+        "invalid_status": "Check the feedback byte (0–2097151), bit (0–7) and, for DB feedback, the DB number (1–65535).",
+        "status_is_command": "Use a separate feedback bit for target control.",
+        "linked_switch": "A linked blind requires two unique motion signals. Check whether another switch shares the same PA bit.",
+        "db_range": "Enter a whole DB number from 1 to 65535.",
+        "byte_range": "Enter a whole byte offset from 0 to 2097151.",
+        "bit_range": "Enter a whole bit offset from 0 to 7."
+      },
+      "abort": {
+        "changed": "This entry has changed. Open it again."
+      }
+    },
+    "button": {
+      "entry_type": "Button",
+      "initiate_flow": {
+        "user": "Add button"
+      },
+      "step": {
+        "user": {
+          "title": "Add button",
+          "description": "Each press sends a single pulse with no state display. Example for DB12.DBX3.5 → DB 12, byte 3, bit 5.",
+          "data": {
+            "name": "Name",
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)",
+            "pulse_ms": "Pulse duration (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "How long the control bit stays on. Use the pulse duration of the existing button."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit button",
+          "description": "Each press sends a single pulse with no state display. Example for DB12.DBX3.5 → DB 12, byte 3, bit 5.",
+          "data": {
+            "name": "Name",
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)",
+            "pulse_ms": "Pulse duration (ms)"
+          },
+          "data_description": {
+            "pulse_ms": "How long the control bit stays on. Use the pulse duration of the existing button."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Enter a name.",
+        "invalid_control": "Check the control address. Use DB 1–65535, byte 0–2097151 and bit 0–7.",
+        "invalid_duration": "Use a pulse duration of 10–2000 ms.",
+        "duplicate_control": "Another channel already uses this control bit.",
+        "db_range": "Enter a whole DB number from 1 to 65535.",
+        "byte_range": "Enter a whole byte offset from 0 to 2097151.",
+        "bit_range": "Enter a whole bit offset from 0 to 7."
+      },
+      "abort": {
+        "changed": "This entry has changed. Open it again."
+      }
+    },
+    "cover": {
+      "entry_type": "Blind",
+      "initiate_flow": {
+        "user": "Add blind"
+      },
+      "step": {
+        "user": {
+          "title": "Add blind",
+          "description": "One blind with Open, Stop and Close. A second pulse in the active direction must stop the blind.",
+          "data": {
+            "name": "Name",
+            "cover_source": "Control method",
+            "position_mode": "Position source"
+          },
+          "data_description": {
+            "cover_source": "Direct entry creates only the blind. If a compatible pair is available, you can keep your existing switches.",
+            "position_mode": "Target travel is optional and can be enabled later."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit blind",
+          "description": "The control method stays the same. Next, check the up and down directions.",
+          "data": {
+            "name": "Name",
+            "position_mode": "Position source"
+          },
+          "data_description": {
+            "position_mode": "Changing the source removes the previous position settings. Enable target positions separately for the new source."
+          }
+        },
+        "choose_up": {
+          "title": "Select the up switch",
+          "description": "**{name} · Step 2 of {steps}**\n\nChoose the up switch for this blind. Only free switches with unique motion signals are shown.",
+          "data": {
+            "up_id": "Up switch"
+          }
+        },
+        "direction": {
+          "title": "Select the down switch",
+          "description": "**{name} · Step 3 of {steps}**\n\nUp is **{up}**. Choose the down switch for the same motor.",
+          "data": {
+            "down_id": "Down switch"
+          }
+        },
+        "direct_up": {
+          "title": "Set up upward travel",
+          "description": "**{name} · Step 2 of {steps}**\n\nEnter the up command and the motion signal from your PLC map. Example for DB12.DBX3.5 → DB 12, byte 3, bit 5.",
+          "data": {
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)",
+            "sensor_start_offset": "Motion feedback · PA byte",
+            "sensor_bit_offset": "Motion feedback · PA bit (0–7)",
+            "pulse_ms": "Pulse duration (ms)"
+          },
+          "data_description": {
+            "sensor_bit_offset": "Example for PA 7.2 → byte 7, bit 2. This signal indicates the direction, not the height."
+          }
+        },
+        "direct_down": {
+          "title": "Set up downward travel",
+          "description": "**{name} · Step 3 of {steps}**\n\nUp uses **{up}**. Use a separate down command and a different bit in the same PA byte.",
+          "data": {
+            "db_number": "Control DB (1–65535)",
+            "start_offset": "Control byte",
+            "bit_offset": "Control bit (0–7)",
+            "sensor_start_offset": "Motion feedback · PA byte",
+            "sensor_bit_offset": "Motion feedback · PA bit (0–7)",
+            "pulse_ms": "Pulse duration (ms)"
+          },
+          "data_description": {
+            "sensor_bit_offset": "Example for PA 7.2 → byte 7, bit 2. This signal indicates the direction, not the height."
+          }
+        },
+        "position": {
+          "title": "Estimate opening height",
+          "description": "**{name} · Step 4 of 4**\n\n0% closed · 100% open. Time the full movement in each direction without startup delays.",
+          "data": {
+            "height_cm": "Height when fully open",
+            "travel_up_s": "Full opening time",
+            "travel_down_s": "Full closing time",
+            "target_position_enabled": "Enable travel to a target position"
+          },
+          "data_description": {
+            "height_cm": "Measure the clear opening with the blind fully raised.",
+            "travel_down_s": "A full trip or the reference action establishes the initial position.",
+            "target_position_enabled": "Enable only after testing Stop. If Home Assistant or the connection fails, the blind may keep moving to its end stop."
+          },
+          "sections": {
+            "additional_delays": {
+              "name": "Start delays (optional)",
+              "description": "Delay after the PLC reports motion. Leave at 0 for immediate movement. At an end stop, the applicable extra delay is added to the base delay.",
+              "data": {
+                "delay_start_s": "Base delay at every start",
+                "delay_up_s": "Extra when opening from 0%",
+                "delay_down_s": "Extra when closing from 100%"
+              }
+            }
+          }
+        },
+        "external": {
+          "title": "Set up external position feedback",
+          "description": "**{name} · Step 4 of 4**\n\nEnter the readings at both ends. For a sensor reporting percent closed, enter 100 for closed and 0 for open.",
+          "data": {
+            "position_entity": "Sensor or number helper",
+            "position_closed": "Reading when fully closed",
+            "position_open": "Reading when fully open",
+            "height_cm": "Height when fully open",
+            "sensor_max_age_s": "Maximum reading age",
+            "target_position_enabled": "Enable travel to a target position"
+          },
+          "data_description": {
+            "position_entity": "Target travel requires frequent updates during motion.",
+            "height_cm": "Use 0 to show the opening as a percentage only.",
+            "sensor_max_age_s": "Allow more than one reporting interval. Older readings block target travel.",
+            "target_position_enabled": "Enable only after testing Stop. If Home Assistant or the connection fails, the blind may keep moving to its end stop."
+          },
+          "sections": {
+            "target_limits": {
+              "name": "Time limits for target positions",
+              "description": "Both timers start on confirmed motion. Allow time for a full trip. The progress timeout must cover motor startup and the reporting interval.",
+              "data": {
+                "max_runtime_s": "Maximum travel time",
+                "sensor_timeout_s": "Time allowed without progress"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Enter a name.",
+        "invalid_pair": "Up and down require separate control addresses and two unique feedback bits in the same PA byte.",
+        "choose_up": "Select the up switch.",
+        "choose_down": "Select the down switch.",
+        "invalid_control": "Check the control address. Use DB 1–65535, byte 0–2097151 and bit 0–7.",
+        "invalid_duration": "Use a pulse duration of 10–2000 ms.",
+        "db_range": "Enter a whole DB number from 1 to 65535.",
+        "byte_range": "Enter a whole byte offset from 0 to 2097151.",
+        "bit_range": "Enter a whole bit offset from 0 to 7.",
+        "invalid_status": "Check the PA byte (0–2097151) and bit (0–7) for motion feedback.",
+        "duplicate_control": "This control bit is already in use. For existing switches, choose the pairing option during setup.",
+        "ambiguous_feedback": "This motion signal is already in use. Each direction requires a unique PA bit.",
+        "invalid_position": "Height must be greater than 0 and at most 2000 cm. Check travel times (1–900 s) and start delays (0–30 s each).",
+        "invalid_sensor": "Choose a sensor or number helper and enter two different endpoint readings. Check the height, maximum reading age and travel time limits."
+      },
+      "abort": {
+        "no_pair": "No compatible pair is free. Up and down need distinct bits in the same PA byte. Switches sharing a motion bit are excluded.",
+        "changed": "This entry has changed. Open it again."
+      }
+    }
+  },
+  "selector": {
+    "write_mode": {
+      "options": {
+        "byte": "Byte (compatible)",
+        "bit": "Single bit",
+        "read_only": "Read only"
+      }
+    },
+    "mode": {
+      "options": {
+        "toggle": "Target state with feedback",
+        "pulse": "Pulse on both on and off",
+        "level": "Maintained control bit"
+      }
+    },
+    "sensor_area": {
+      "options": {
+        "db": "Data block (DB)",
+        "pa": "Outputs (PA)",
+        "none": "No separate feedback"
+      }
+    },
+    "cover_source": {
+      "options": {
+        "existing": "Pair existing switches",
+        "direct": "Enter PLC addresses directly"
+      }
+    },
+    "position_mode": {
+      "options": {
+        "none": "No position display",
+        "estimated": "Estimate from travel times",
+        "external": "External sensor or number helper"
+      }
+    },
+    "light_mode": {
+      "options": {
+        "toggle": "One toggle button",
+        "separate": "Separate On and Off buttons",
+        "level": "Maintained control bit",
+        "pulse": "Always send a pulse"
+      }
+    }
+  },
+  "exceptions": {
+    "cover_unavailable": {
+      "message": "The blind's motion signals are missing or contradictory."
+    },
+    "manual_motion": {
+      "message": "The blind is already moving without a target. Stop it and wait until it is stationary before setting a target."
+    },
+    "cover_busy": {
+      "message": "Another blind command is in progress."
+    },
+    "cover_changed": {
+      "message": "The blind's motion changed unexpectedly. No further pulse was sent."
+    },
+    "cover_timeout": {
+      "message": "The blind did not confirm the command. No further pulse was sent."
+    },
+    "cover_direction": {
+      "message": "Select up or down when the blind is stationary."
+    },
+    "connection_lost": {
+      "message": "The PLC is unavailable. Only read requests will be retried."
+    },
+    "write_failed": {
+      "message": "The write failed. Check the actual state before sending another command."
+    },
+    "no_feedback": {
+      "message": "The target state was not confirmed. The command will not be repeated automatically."
+    },
+    "control_busy": {
+      "message": "The control bit is already set or another command is in progress."
+    },
+    "status_changed": {
+      "message": "The direction changed or the command was cancelled. No pulse was sent."
+    },
+    "invalid_device": {
+      "message": "Check the device configuration for invalid or conflicting addresses."
+    },
+    "read_failed": {
+      "message": "Unable to read the PLC feedback."
+    },
+    "read_only": {
+      "message": "Read-only mode is active. The integration will not send commands."
+    },
+    "position_disabled": {
+      "message": "Enable opening height estimation in the blind settings first."
+    },
+    "position_moving": {
+      "message": "The position can only be corrected when both motion signals confirm that the blind has stopped."
+    },
+    "target_unknown": {
+      "message": "The opening is unknown. A full trip or a correction of the estimated position is required before selecting a target."
+    },
+    "target_too_close": {
+      "message": "The target is too close for a reliable stop. Choose a position farther away."
+    },
+    "target_cancelled": {
+      "message": "Travel to the target was cancelled. Check the current blind position."
+    },
+    "target_failed": {
+      "message": "Travel to the target could not be confirmed. The blind may still be moving. Check it in person."
+    },
+    "target_disabled": {
+      "message": "Choose a position source and enable travel to target positions in the blind settings."
+    },
+    "sensor_invalid": {
+      "message": "The position reading is missing, invalid or too old. Check the source before requesting a target position."
+    },
+    "sensor_moving": {
+      "message": "A time limit was reached or the reading moved away from the target. Check the blind in person."
+    },
+    "sensor_reference": {
+      "message": "The external sensor supplies the position. Correct the value at its source."
+    },
+    "invalid_target_value": {
+      "message": "Enter a whole number from 0 to 100 for the target opening."
+    },
+    "invalid_reference_value": {
+      "message": "Enter the current opening as a percentage from 0 to 100."
+    }
+  },
+  "services": {
+    "set_estimated_position": {
+      "name": "Correct estimated blind position",
+      "description": "Set the observed opening as the reference for a stationary blind with position estimation enabled. This action does not move the blind.",
+      "fields": {
+        "position": {
+          "name": "Current opening",
+          "description": "0% means fully closed, 100% fully open."
         }
       }
     }
