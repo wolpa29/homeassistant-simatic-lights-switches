@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to a Simatic PLC",
+        "title": "Connect to an S7 PLC",
         "data": {
           "host": "Hostname or IPv4 address",
           "rack": "Rack (0–7)",

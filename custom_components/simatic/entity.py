@@ -1,4 +1,7 @@
-"""Shared state handling for Simatic entities."""
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Shared state handling for PLC Control for S7 entities."""
 
 from __future__ import annotations
 

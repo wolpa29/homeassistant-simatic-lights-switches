@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Check native room and floor targets on a simulated house via tests/run.sh."""
 
 import asyncio

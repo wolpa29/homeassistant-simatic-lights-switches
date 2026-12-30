@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Blocking S7 operations. Only called in the executor under the hub lock."""
 
 from __future__ import annotations

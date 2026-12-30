@@ -1,3 +1,6 @@
+// Copyright © 2026 Paul Wolfmajer
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Run from the repository root with Playwright available. This test opens only
 // the offline demo, in its own headless browser, and never opens Home Assistant.
 const assert = require("node:assert/strict");

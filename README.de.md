@@ -1,25 +1,36 @@
-# Simatic (S7) für Home Assistant
+<img src="custom_components/simatic/brand/icon.png" align="right" width="64" height="64" alt="">
+
+# PLC Control for S7
 
 **Deutsch** · [English](README.md) · [Technische Referenz](docs/reference.md) · [Licht ausprobieren](docs/light-simulator.html) · [Rollo ausprobieren](docs/simulator.html)
 
-Lege Licht, Schalter, Taster und Rollos mit der vorhandenen SPS-Belegung in Home Assistant an. Für ein Rollo reicht eine einzige Entität mit **Auf, Stopp und Ab**.
+Verbinde Home Assistant mit einer kompatiblen SPS der Reihe Siemens SIMATIC S7. Lege Lichter, Schalter, Taster und Rollos mit der vorhandenen SPS-Belegung an. Für ein Rollo reicht eine einzige Entität mit **Auf, Stopp und Ab**.
+
+Dieses unabhängige Community-Projekt steht in keiner Verbindung zur Siemens AG. SIMATIC ist eine eingetragene Marke der Siemens AG und bezeichnet hier die kompatiblen Steuerungen.
 
 **Sprache wechseln** unter [Benutzerprofil → Lokalisierung → Sprache](https://www.home-assistant.io/docs/configuration/user-configuration/). Nach dem Wechsel den Dialog neu öffnen. Deine Gerätenamen und SPS-Adressen bleiben gleich.
 
-## Installation und Update auf 0.1.0
+## Installation und Update auf 0.1.1
 
 Du brauchst **Home Assistant Core ab 2025.11.0**. Sichere vor der Installation Home Assistant und die bisherige Komponente. Warte, bis alle Rollos stehen.
 
+**Umstieg von 0.1.0?** Name, Icon und GitHub-Adresse haben sich geändert. Aktualisiere die bestehende Installation wie bisher. Einstellungen und Entitäts-IDs bleiben erhalten. Fehlt das Update in HACS, öffne dort das bisherige Repository und wähle **⋮ → Informationen aktualisieren**.
+
 **Umstieg von 0.0.3?** Behalte die bestehende Integration. Gültige Einträge aus der Oberfläche behalten ihre Adressen und Entitäts-IDs. Ältere Verbindungen ohne gespeicherte Schreibmethode verwenden **Byte**. Wenn du eine lokale READ-ONLY-Version ersetzt, entfällt deren erzwungener Schreibschutz. Lies vor dem Update die [Hinweise zum Umstieg](docs/reference.md#upgrading-from-003).
 
-- **HACS** · [Benutzerdefiniertes Repository öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-simatic-lights-switches&category=integration) oder `https://github.com/wolpa29/homeassistant-simatic-lights-switches` unter **HACS → ⋮ → Benutzerdefinierte Repositories** als **Integration** hinzufügen. Lade **Simatic (S7) Lights & Switches** herunter oder aktualisiere die vorhandene Installation.
-- **Manuell** · Entpacke den [Quellcode der Version 0.1.0](https://github.com/wolpa29/homeassistant-simatic-lights-switches/releases/tag/v0.1.0). Kopiere den Ordner `custom_components/simatic` ins Konfigurationsverzeichnis von Home Assistant und ersetze eine vorhandene Kopie vollständig.
+<!-- ha-marketplace:exclude-start -->
+[![Im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
+- **Marketplace** · Falls verfügbar, wähle dort **Installieren**. Du kannst auch unter **Einstellungen → Marketplace** [diesen GitHub-Link](https://github.com/wolpa29/homeassistant-plc-control-for-s7) hinzufügen. Wähle als Typ **Integration**.
+- **HACS** · [Benutzerdefiniertes Repository öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration) oder `https://github.com/wolpa29/homeassistant-plc-control-for-s7` unter **HACS → ⋮ → Benutzerdefinierte Repositories** als **Integration** hinzufügen. Lade **PLC Control for S7** herunter oder aktualisiere die vorhandene Installation.
+- **Manuell** · Entpacke den [Quellcode der Version 0.1.1](https://github.com/wolpa29/homeassistant-plc-control-for-s7/releases/tag/v0.1.1). Kopiere den Ordner `custom_components/simatic` ins Konfigurationsverzeichnis von Home Assistant und ersetze eine vorhandene Kopie vollständig.
 
 **Starte Home Assistant anschließend neu.** Prüfe bei bestehenden Einträgen den Schreibzugriff und die Rückmeldungen. Neue Rollos und Taster legst du bei Bedarf selbst an. Deine Dashboards bleiben unverändert.
 
 ## Schnellstart
 
-1. **Verbinden.** Öffne für eine neue SPS **Einstellungen → Geräte & Dienste → Integration hinzufügen → Simatic (S7)**. Übernimm IP-Adresse oder Hostname, Rack und Steckplatz aus der SPS-Konfiguration. Beginne mit **Nur lesen**. Dieser Modus sperrt auch Stopp.
+1. **Verbinden.** Öffne für eine neue SPS **Einstellungen → Geräte & Dienste → Integration hinzufügen → PLC Control for S7**. Übernimm IP-Adresse oder Hostname, Rack und Steckplatz aus der SPS-Konfiguration. Beginne mit **Nur lesen**. Dieser Modus sperrt auch Stopp.
 2. **Gerät hinzufügen.** Wähle auf der Integrationsseite den Typ. Über das Zahnrad kannst du die Werte später ändern. Prüfe vor dem Aktivieren des Schreibzugriffs die Rückmeldung. **Byte** schreibt das ganze Steuerbyte, **Einzelbit** setzt SPS-Unterstützung voraus.
 
 <details>
@@ -71,7 +82,7 @@ Für „Licht aus“ je Raum oder Etage ordne die einzelnen Lampen ihren [Bereic
 
 Ein zweiter Impuls in Fahrtrichtung muss den Motor stoppen.
 
-1. **Ansteuerung und Positionsquelle wählen.** „SPS-Adressen direkt eingeben“ erzeugt nur das Cover. Wenn du zwei passende Simatic-Schalter hast, kannst du sie samt bestehenden Entitäts-IDs behalten.
+1. **Ansteuerung und Positionsquelle wählen.** „SPS-Adressen direkt eingeben“ erzeugt nur das Cover. Wenn du in dieser Integration schon zwei passende Schalter hast, kannst du sie samt bestehenden Entitäts-IDs behalten.
 2. **Auf und Ab zuordnen.** Jede Richtung braucht ihren eigenen Befehl und ein eigenes Fahrmeldebit im selben PA-Byte. Wähle nur die Taster desselben Motors. Etagenbefehle lassen sich als Sammeltaster kennzeichnen.
 3. **Optional die Position einrichten.** Ohne Positionsanzeige ist die Einrichtung nach Ab abgeschlossen. Mit Schätzung oder Sensor folgt eine vierte Seite.
 
@@ -125,3 +136,9 @@ Die externe Quelle ersetzt die Schätzung. Nutze langsame oder manuell gepflegte
 **Zielpositionen anfahren** ist je Rollo separat aktivierbar. Prüfe zuerst die Zuordnung und den Stopp. Der [Positionsregler auf der Kachel](https://www.home-assistant.io/dashboards/features/#cover-position) gibt einen echten Fahrbefehl. Ein neues Ziel ersetzt das laufende Ziel. Bei einer Handfahrt zuerst stoppen und den Stillstand abwarten. Bei Ausfall der Verbindung oder von Home Assistant kann das Rollo bis zur Endlage weiterlaufen.
 
 [Fehlerverhalten und technische Grenzen](docs/reference.md#connection-and-failure-behavior) · [Umstieg von 0.0.3](docs/reference.md#upgrading-from-003)
+
+## Lizenz und Beiträge
+
+Copyright © 2026 Paul Wolfmajer. Veröffentlicht unter der [GNU General Public License, ausschließlich Version 3](LICENSE), ohne Gewährleistung.
+
+Wenn du die Integration verbesserst, teile deine Änderungen gerne in einem öffentlichen Fork oder als Pull Request. So profitieren auch andere davon. Ein Beitrag zu diesem Repository ist freiwillig.

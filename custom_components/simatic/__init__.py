@@ -1,4 +1,7 @@
-"""Simatic (S7) configuration lifecycle."""
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""PLC Control for S7 configuration lifecycle."""
 
 from __future__ import annotations
 
@@ -41,13 +44,13 @@ async def async_setup_entry(
     try:
         validate_connection(entry.data)
     except ValueError as err:
-        raise ConfigEntryError(f"Invalid Simatic configuration: {err}") from err
+        raise ConfigEntryError(f"Invalid S7 PLC configuration: {err}") from err
 
     # Keep the 0.0.3 lookup used by local scripts. Reserve the endpoint before
     # awaiting I/O so duplicate persisted entries cannot open competing clients.
     hubs = hass.data.setdefault(DOMAIN, {})
     if any(other.endpoint == endpoint(entry.data) for other in hubs.values()):
-        raise ConfigEntryError("This Simatic endpoint is already configured")
+        raise ConfigEntryError("This S7 PLC endpoint is already configured")
     hub = SimaticHub(hass, entry)
     entry.runtime_data = hubs[entry.entry_id] = hub
     try:

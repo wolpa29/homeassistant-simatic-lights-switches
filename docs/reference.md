@@ -1,28 +1,38 @@
-# Simatic (S7) · Technical reference
+# PLC Control for S7 · Technical reference
 
 [English quick start](../README.md) · [Deutsche Kurzanleitung](../README.de.md) · [Light simulator](light-simulator.html#en) · [Blind simulator](simulator.html#en)
 
-This custom integration connects Home Assistant to existing Siemens S7 data
-blocks (DB) and output feedback (PA) through [python-snap7](https://github.com/gijzelaerr/python-snap7).
+This custom integration connects Home Assistant to compatible Siemens SIMATIC S7
+PLCs through [python-snap7](https://github.com/gijzelaerr/python-snap7). It reads
+feedback from data blocks (DB) and outputs (PA).
 Configure lights, switches, push buttons and optional blinds in the UI.
 The integration uses the PLC's existing bit assignments. It contains no PLC program.
 
+This independent community project is unaffiliated with Siemens AG. SIMATIC
+is a registered trademark of Siemens AG, used here to identify compatible PLCs.
+
 ## Installation
 
-**Version 0.1.0** requires Home Assistant Core 2025.11.0 or newer. Home Assistant installs
+**Version 0.1.1** requires Home Assistant Core 2025.11.0 or newer. Home Assistant installs
 `python-snap7==3.9.1` from the manifest. No library path is required.
 
 Before updating, wait until all blinds are stationary. Make a restorable Home
-Assistant backup and keep a copy of the running component. Review the
-[upgrade notes](#upgrading-from-003), especially if you used a READ-ONLY build.
+Assistant backup and keep a copy of the running component. Review the notes for
+[0.1.0](#upgrading-from-010) or [0.0.3](#upgrading-from-003), especially if you used a READ-ONLY build.
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-simatic-lights-switches&category=integration)
+<!-- ha-marketplace:exclude-start -->
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
-- **HACS** · Add `https://github.com/wolpa29/homeassistant-simatic-lights-switches`
+- **Marketplace** · If available, select **Install** in Marketplace
+  or paste [the repository URL](https://github.com/wolpa29/homeassistant-plc-control-for-s7)
+  into **Settings → Marketplace → Add from link**. Choose **Integration** if asked.
+- **HACS** · Add `https://github.com/wolpa29/homeassistant-plc-control-for-s7`
   as a [custom repository](https://www.hacs.xyz/docs/faq/custom_repositories/)
-  of type **Integration**. Download or update **Simatic (S7) Lights & Switches**.
+  of type **Integration**. Download or update **PLC Control for S7**.
 - **Manual** · Extract the source archive from the
-  [GitHub release](https://github.com/wolpa29/homeassistant-simatic-lights-switches/releases/tag/v0.1.0).
+  [GitHub release](https://github.com/wolpa29/homeassistant-plc-control-for-s7/releases/tag/v0.1.1).
   Replace the entire `custom_components/simatic` directory under the Home Assistant
   configuration directory. Verify that `manifest.json` is directly inside
   `custom_components/simatic`.
@@ -33,7 +43,7 @@ Stop. Other clients and scripts with direct PLC access are unaffected.
 
 ## Connect and add channels
 
-1. Under **Settings → Devices & services**, add **Simatic (S7)**. Enter the
+1. Under **Settings → Devices & services**, add **PLC Control for S7**. Enter the
    hostname or IPv4 address, rack and slot. The defaults are 0 and 2. New
    connections default to **Read only**. Existing connections keep their
    write method. A connection test cannot verify the address map.
@@ -219,6 +229,17 @@ do not advertise this action.
   Assistant fails, the drive may continue to its physical limit. A wall stop
   followed by a restart between samples can be missed. Independent travel
   limits and local controls are essential. Never rely on this timer for protection.
+
+## Upgrading from 0.1.0
+
+The display name, icon and GitHub address changed in 0.1.1. Update the existing
+installation and restart Home Assistant. Your configuration entries, devices,
+entity IDs and automations remain intact. The integration domain `simatic`, installation folder
+`custom_components/simatic` and action `simatic.set_estimated_position` stay the same.
+
+If HACS still shows the previous name or no update, open the existing repository
+and select **⋮ → Update information**. If you used a local READ-ONLY build, review
+the [write method warning](#upgrading-from-003) before installing.
 
 ## Upgrading from 0.0.3
 

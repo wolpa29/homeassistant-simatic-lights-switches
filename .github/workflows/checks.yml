@@ -1,0 +1,57 @@
+name: Integration checks
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          comment: "false"
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@master
+
+  integration:
+    name: Position tests and packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python tests/test_position.py
+      - run: python scripts/package.py "$RUNNER_TEMP/packages"
+      - name: Validate names, icon sizes and release version
+        run: |
+          python - <<'PY'
+          import json, os, struct
+          from pathlib import Path
+          root = Path("custom_components/simatic")
+          manifest = json.loads((root / "manifest.json").read_text())
+          assert manifest["domain"] == root.name
+          assert manifest["name"] == json.loads(Path("hacs.json").read_text())["name"]
+          for name, size in (("icon.png", 256), ("icon@2x.png", 512)):
+              data = (root / "brand" / name).read_bytes()
+              assert data[:8] == bytes.fromhex("89504e470d0a1a0a")
+              assert struct.unpack(">2I", data[16:24]) == (size, size)
+          if os.environ["GITHUB_REF_TYPE"] == "tag":
+              assert os.environ["GITHUB_REF_NAME"] == "v" + manifest["version"]
+          PY

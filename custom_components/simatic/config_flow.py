@@ -1,4 +1,7 @@
-"""Configure a Simatic connection and its channels in Home Assistant."""
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Configure an S7 PLC connection and its channels in Home Assistant."""
 
 from __future__ import annotations
 

@@ -1,12 +1,14 @@
 {
   "domain": "simatic",
-  "name": "Simatic (S7)",
+  "name": "PLC Control for S7",
+  "categories": ["hubs_protocols.building_automation", "lighting", "blinds_curtains"],
   "codeowners": ["@wolpa29"],
   "config_flow": true,
-  "documentation": "https://github.com/wolpa29/homeassistant-simatic-lights-switches",
+  "connectivity": ["network"],
+  "documentation": "https://github.com/wolpa29/homeassistant-plc-control-for-s7",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/wolpa29/homeassistant-simatic-lights-switches/issues",
+  "issue_tracker": "https://github.com/wolpa29/homeassistant-plc-control-for-s7/issues",
   "requirements": ["python-snap7==3.9.1"],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

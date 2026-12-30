@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Validate both persisted 0.0.3 entries and edits, without touching the PLC."""
 
 from __future__ import annotations

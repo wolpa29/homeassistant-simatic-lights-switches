@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Regression cases for interrupted transactions and the hub lifecycle."""
 
 import asyncio

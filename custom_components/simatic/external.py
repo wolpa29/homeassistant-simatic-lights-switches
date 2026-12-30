@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Use a numeric HA entity as the only source of opening, never as a switch."""
 
 from __future__ import annotations

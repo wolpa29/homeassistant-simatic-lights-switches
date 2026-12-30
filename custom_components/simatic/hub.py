@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """One serial S7 connection and one shared polling cycle per config entry."""
 
 from __future__ import annotations
@@ -128,7 +131,7 @@ class SimaticHub:
             hass,
             _LOGGER,
             config_entry=entry,
-            name=f"Simatic {entry.title}",
+            name=f"PLC Control for S7 {entry.title}",
             update_interval=timedelta(seconds=1),
             update_method=self._poll,
             always_update=False,
@@ -170,13 +173,13 @@ class SimaticHub:
                         )
             except ValueError as err:
                 _LOGGER.error(
-                    "Invalid Simatic configuration for %s: %s", sub.title, err
+                    "Invalid S7 PLC configuration for %s: %s", sub.title, err
                 )
                 self.invalid.add(uid)
         for uid in self.invalid:
             self.channels.pop(uid, None)
             _LOGGER.error(
-                "Simatic entry %s disabled. Check addresses and references",
+                "S7 PLC entry %s disabled. Check addresses and references",
                 subs[uid].title,
             )
 
@@ -184,7 +187,7 @@ class SimaticHub:
     def client(self):
         """Compatibility access for local readers, only under self.lock."""
         if self._transport is None or self.closing:
-            raise ConnectionError("Simatic offline")
+            raise ConnectionError("S7 PLC offline")
         return self._transport.client
 
     def _disconnect(self) -> None:
@@ -242,12 +245,12 @@ class SimaticHub:
                 # exactly one byte, so other timed covers keep their stop timers.
                 self._publish_byte(err.key, None)
                 _LOGGER.warning(
-                    "Simatic rejected DB/PA byte %s: %s", err.key, err.__cause__
+                    "S7 PLC rejected DB/PA byte %s: %s", err.key, err.__cause__
                 )
                 raise _error("invalid_device") from err
             except Exception as err:
                 if poll:
-                    raise UpdateFailed(f"Simatic offline: {err}") from err
+                    raise UpdateFailed(f"S7 PLC offline: {err}") from err
                 self.coordinator.async_set_update_error(err.__cause__ or err)
                 key = (
                     "write_failed" if isinstance(err, WriteUncertain) else "read_failed"
@@ -324,7 +327,7 @@ class SimaticHub:
             return
         self._watch_running = True
         self.hass.async_create_background_task(
-            self._watch_targets(), "Simatic blind feedback"
+            self._watch_targets(), "S7 PLC blind feedback"
         )
 
     async def _watch_targets(self) -> None:
@@ -374,9 +377,9 @@ class SimaticHub:
                 update()
         for key, value in result.items():
             if value is None and (key not in old or old[key] is not None):
-                _LOGGER.warning("No Simatic feedback for DB/PA byte %s", key)
+                _LOGGER.warning("No S7 PLC feedback for DB/PA byte %s", key)
             elif value is not None and key in old and old[key] is None:
-                _LOGGER.info("Simatic feedback recovered for DB/PA byte %s", key)
+                _LOGGER.info("S7 PLC feedback recovered for DB/PA byte %s", key)
         return result
 
     async def async_refresh(self) -> None:
@@ -436,7 +439,7 @@ class SimaticHub:
         cancel_start = threading.Event()
         task = self.hass.async_create_task(
             self._command(uid, channel, target, cancel_start),
-            f"Simatic command {uid}",
+            f"S7 PLC command {uid}",
             eager_start=False,
         )
         self._active[uid] = (target, task)

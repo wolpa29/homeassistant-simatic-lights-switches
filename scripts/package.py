@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Build two local test packages. No Home Assistant instance is contacted."""
 
 import argparse
@@ -14,13 +17,13 @@ def build(dest: Path, observe: bool) -> None:
     version = manifest["version"]
     label = "READ-ONLY" if observe else "CONTROL"
     dest.mkdir(parents=True, exist_ok=True)
-    file = dest / f"Simatic-{version}-{label}.zip"
+    file = dest / f"PLC-Control-for-S7-{version}-{label}.zip"
     with ZipFile(file, "w") as archive:
         for path in sorted(COMPONENT.rglob("*")):
             if (
-                path.suffix not in {".json", ".png", ".py", ".yaml"}
-                or not path.is_file()
-            ):
+                path.name != "LICENSE"
+                and path.suffix not in {".json", ".png", ".py", ".yaml"}
+            ) or not path.is_file():
                 continue
             data = path.read_bytes()
             if observe and path.name == "const.py":
@@ -37,6 +40,11 @@ def build(dest: Path, observe: bool) -> None:
     with ZipFile(file) as archive:
         if archive.testzip() is not None:
             raise RuntimeError("Zip integrity check failed")
+        if (
+            archive.read("custom_components/simatic/LICENSE")
+            != (ROOT / "LICENSE").read_bytes()
+        ):
+            raise RuntimeError("Package license does not match the repository")
         flag = f"FORCE_READ_ONLY = {observe}".encode()
         if flag not in archive.read("custom_components/simatic/const.py"):
             raise RuntimeError("Incorrect write policy")

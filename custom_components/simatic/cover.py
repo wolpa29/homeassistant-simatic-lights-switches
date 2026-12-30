@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Native blinds with either private pulse channels or linked switches."""
 
 from __future__ import annotations
@@ -394,7 +397,7 @@ class SimaticCover(SimaticEntity, CoverEntity, RestoreEntity):
         # A caller timeout cannot leave a just-started motor without its timer.
         task = self.hass.async_create_task(
             self._plan(position, request, self._manual_epoch),
-            f"Simatic plan {self.entity_id}",
+            f"S7 PLC plan {self.entity_id}",
         )
         try:
             await asyncio.shield(task)
@@ -545,7 +548,7 @@ class SimaticCover(SimaticEntity, CoverEntity, RestoreEntity):
         if self._goal is goal and not self.hub.closing and not goal.finishing:
             goal.finishing = True
             self.hass.async_create_task(
-                self._finish_goal(goal), f"Simatic stop {self.entity_id}"
+                self._finish_goal(goal), f"S7 PLC stop {self.entity_id}"
             )
 
     async def _finish_goal(self, goal: _Goal) -> None:

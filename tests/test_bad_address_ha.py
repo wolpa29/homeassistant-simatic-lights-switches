@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Bad S7 items must not disarm unrelated timed stops in HA Core."""
 
 import asyncio

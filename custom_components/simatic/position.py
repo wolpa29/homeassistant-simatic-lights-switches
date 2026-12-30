@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Passive blind position estimate from consecutive motion feedback samples."""
 
 from __future__ import annotations

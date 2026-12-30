@@ -1,4 +1,7 @@
-"""Constants for the Simatic (S7) integration."""
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Constants for the PLC Control for S7 integration."""
 
 DOMAIN = "simatic"
 

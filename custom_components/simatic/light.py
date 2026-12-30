@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """On/off lights with one or two pulse inputs, a maintained bit or a raw pulse."""
 
 from homeassistant.components.light import ColorMode, LightEntity

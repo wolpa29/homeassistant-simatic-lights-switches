@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Use the integration's actual Snap7 client against a loopback-only server."""
 
 import asyncio

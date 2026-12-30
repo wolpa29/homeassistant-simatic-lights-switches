@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Exercise Simatic translations in HA Core via tests/run.sh test_language_ha.py."""
 
 import asyncio

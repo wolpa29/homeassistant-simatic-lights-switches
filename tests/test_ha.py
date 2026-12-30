@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """HA Core regression tests. Run via bash tests/run.sh test_ha.py only."""
 
 import asyncio

@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """HA service tests for timed positions. Run via tests/run.sh test_target_ha.py."""
 
 import asyncio

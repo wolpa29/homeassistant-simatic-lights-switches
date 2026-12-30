@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Simulate paired PA feedback and delayed edges without connecting to a PLC."""
 
 from __future__ import annotations

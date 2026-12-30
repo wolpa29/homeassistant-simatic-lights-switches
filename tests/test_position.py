@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Passive estimates with simulated monotonic time and no Home Assistant instance."""
 
 import sys

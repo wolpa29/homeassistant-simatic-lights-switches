@@ -1,3 +1,6 @@
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 """HA polling and manual motion on a synthetic PLC. Use tests/run.sh only."""
 
 import asyncio

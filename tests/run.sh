@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright © 2026 Paul Wolfmajer
+# SPDX-License-Identifier: GPL-3.0-only
+
 # No network, HA instance, devices or credentials are passed into these tests.
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)

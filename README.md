@@ -1,25 +1,36 @@
-# Simatic (S7) for Home Assistant
+<img src="custom_components/simatic/brand/icon.png" align="right" width="64" height="64" alt="">
+
+# PLC Control for S7
 
 **English** · [Deutsch](README.de.md) · [Technical reference](docs/reference.md) · [Try a light](docs/light-simulator.html#en) · [Try a blind](docs/simulator.html#en)
 
-Use your existing Siemens S7 address map to add lights, switches, buttons and blinds in Home Assistant. Control each blind with **Open, Stop and Close** on a single cover.
+Connect Home Assistant to a compatible Siemens SIMATIC S7 PLC. Use your existing address map to add lights, switches, buttons and blinds. Control each blind with **Open, Stop and Close** on a single cover.
+
+This independent community project is unaffiliated with Siemens AG. SIMATIC is a registered trademark of Siemens AG, used here to identify compatible PLCs.
 
 **Change language** in [User profile → Localization → Language](https://www.home-assistant.io/docs/configuration/user-configuration/). Reopen the setup dialog. Your device names and PLC addresses stay the same.
 
-## Install or update to 0.1.0
+## Install or update to 0.1.1
 
 Requires **Home Assistant Core 2025.11.0 or later**. Back up Home Assistant and your current component before installing. Wait until all blinds have stopped.
 
+**Upgrading from 0.1.0?** The name, icon and GitHub address have changed. Update in place as usual. Your settings and entity IDs stay the same. If HACS shows no update, open the existing repository and select **⋮ → Update information**.
+
 **Upgrading from 0.0.3?** Keep your existing integration. Valid UI entries retain their addresses and entity IDs. Older connections without a saved write method use **Byte**. Replacing a local READ-ONLY build removes its forced write protection. [Check the upgrade notes](docs/reference.md#upgrading-from-003) before updating.
 
-- **HACS** · [Open the custom repository](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-simatic-lights-switches&category=integration) or add `https://github.com/wolpa29/homeassistant-simatic-lights-switches` under **HACS → ⋮ → Custom repositories** as **Integration**. Download or update **Simatic (S7) Lights & Switches**.
-- **Manual** · Extract the [release source code](https://github.com/wolpa29/homeassistant-simatic-lights-switches/releases/tag/v0.1.0). Copy the complete `custom_components/simatic` folder into your Home Assistant configuration directory, replacing any previous copy.
+<!-- ha-marketplace:exclude-start -->
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
-**Restart Home Assistant** after either method. Check the write method and feedback on existing channels. Add blinds and buttons as needed. The update leaves your dashboards unchanged.
+- **Marketplace** · If available, select **Install** in Marketplace. You can also paste [the repository URL](https://github.com/wolpa29/homeassistant-plc-control-for-s7) into **Settings → Marketplace → Add from link**. Choose **Integration** if prompted.
+- **HACS** · [Open the custom repository](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration) or add `https://github.com/wolpa29/homeassistant-plc-control-for-s7` under **HACS → ⋮ → Custom repositories** as **Integration**. Download or update **PLC Control for S7**.
+- **Manual** · Extract the [release source code](https://github.com/wolpa29/homeassistant-plc-control-for-s7/releases/tag/v0.1.1). Copy the complete `custom_components/simatic` folder into your Home Assistant configuration directory, replacing any previous copy.
+
+**Restart Home Assistant** after installation or update. Check the write method and feedback on existing channels. Add blinds and buttons as needed. The update leaves your dashboards unchanged.
 
 ## Quick start
 
-1. **Connect.** For a new PLC, open **Settings → Devices & services → Add integration → Simatic (S7)**. Enter the PLC hostname or IP address, rack and slot. Start with **Read only**. This blocks all commands, including Stop.
+1. **Connect.** For a new PLC, open **Settings → Devices & services → Add integration → PLC Control for S7**. Enter the PLC hostname or IP address, rack and slot. Start with **Read only**. This blocks all commands, including Stop.
 2. **Add a device** on the integration page. Use its gear icon to edit it later. Verify the feedback before enabling writes. **Byte** writes the whole control byte. **Single bit** requires PLC support.
 
 <details>
@@ -125,3 +136,9 @@ The external source replaces the estimate. Use slow or manual helpers for displa
 Enable **travel to a target position** separately for each blind after verifying the mapping and stop behavior. The [cover position slider](https://www.home-assistant.io/dashboards/features/#cover-position) issues a real command. A new target replaces a running target. During manual travel, stop and wait for idle before choosing a percentage. If Home Assistant or the connection fails, the motor can keep running to its end stop.
 
 [Connection and failure behavior](docs/reference.md#connection-and-failure-behavior) · [Upgrading from 0.0.3](docs/reference.md#upgrading-from-003) · [Tests](docs/reference.md#local-verification) · [Credits](docs/reference.md#credits)
+
+## License and contributions
+
+Copyright © 2026 Paul Wolfmajer. Released under the [GNU General Public License, version 3 only](LICENSE), without warranty.
+
+If you improve the integration, please consider sharing your changes in a public fork or a pull request so others can benefit. Contributing to this repository is voluntary.
