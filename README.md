@@ -10,23 +10,21 @@ This independent community project is unaffiliated with Siemens AG. SIMATIC is a
 
 **Change language** in [User profile → Localization → Language](https://www.home-assistant.io/docs/configuration/user-configuration/). Reopen the setup dialog. Your device names and PLC addresses stay the same.
 
-## Install or update to 0.1.1
+## Install or update
 
-Requires **Home Assistant Core 2025.11.0 or later**. Back up Home Assistant and your current component before installing. Wait until all blinds have stopped.
+Requires **Home Assistant Core 2025.11.0 or later**. Back up Home Assistant and the current component. Wait until all blinds have stopped.
 
-**Upgrading from 0.1.0?** The name, icon and GitHub address have changed. Update in place as usual. Your settings and entity IDs stay the same. If HACS shows no update, open the existing repository and select **⋮ → Update information**.
-
-**Upgrading from 0.0.3?** Keep your existing integration. Valid UI entries retain their addresses and entity IDs. Older connections without a saved write method use **Byte**. Replacing a local READ-ONLY build removes its forced write protection. [Check the upgrade notes](docs/reference.md#upgrading-from-003) before updating.
+**Updating?** Use the same method you used to install the integration. Check the upgrade notes for [0.1.0](docs/reference.md#upgrading-from-010) or [0.0.3](docs/reference.md#upgrading-from-003) first. Older connections without a saved write method use **Byte**. Replacing a local READ-ONLY build removes its forced write protection.
 
 <!-- ha-marketplace:exclude-start -->
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-- **Marketplace** · If available, select **Install** in Marketplace. You can also paste [the repository URL](https://github.com/wolpa29/homeassistant-plc-control-for-s7) into **Settings → Marketplace → Add from link**. Choose **Integration** if prompted.
-- **HACS** · [Open the custom repository](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration) or add `https://github.com/wolpa29/homeassistant-plc-control-for-s7` under **HACS → ⋮ → Custom repositories** as **Integration**. Download or update **PLC Control for S7**.
-- **Manual** · Extract the [release source code](https://github.com/wolpa29/homeassistant-plc-control-for-s7/releases/tag/v0.1.1). Copy the complete `custom_components/simatic` folder into your Home Assistant configuration directory, replacing any previous copy.
+- **HACS** · Search for **PLC Control for S7** and select **Download** or **Update**.
+- **Marketplace** · If available, you can select **Install** there instead. [Other installation methods](docs/reference.md#installation)
 
-**Restart Home Assistant** after installation or update. Check the write method and feedback on existing channels. Add blinds and buttons as needed. The update leaves your dashboards unchanged.
+**Restart Home Assistant.** After an update, check the write method and feedback. Your dashboards stay unchanged.
 
 ## Quick start
 

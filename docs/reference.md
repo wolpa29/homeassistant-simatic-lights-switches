@@ -21,16 +21,17 @@ Assistant backup and keep a copy of the running component. Review the notes for
 [0.1.0](#upgrading-from-010) or [0.0.3](#upgrading-from-003), especially if you used a READ-ONLY build.
 
 <!-- ha-marketplace:exclude-start -->
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
+Choose one installation method and use it for updates.
+
+- **HACS** · Search for **PLC Control for S7** and select **Download**.
+  It's in the default catalog, so you can skip adding the repository manually.
 - **Marketplace** · If available, select **Install** in Marketplace
   or paste [the repository URL](https://github.com/wolpa29/homeassistant-plc-control-for-s7)
   into **Settings → Marketplace → Add from link**. Choose **Integration** if asked.
-- **HACS** · Add `https://github.com/wolpa29/homeassistant-plc-control-for-s7`
-  as a [custom repository](https://www.hacs.xyz/docs/faq/custom_repositories/)
-  of type **Integration**. Download or update **PLC Control for S7**.
 - **Manual** · Extract the source archive from the
   [GitHub release](https://github.com/wolpa29/homeassistant-plc-control-for-s7/releases/tag/v0.1.1).
   Replace the entire `custom_components/simatic` directory under the Home Assistant

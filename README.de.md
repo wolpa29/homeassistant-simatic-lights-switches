@@ -10,23 +10,21 @@ Dieses unabhängige Community-Projekt steht in keiner Verbindung zur Siemens AG.
 
 **Sprache wechseln** unter [Benutzerprofil → Lokalisierung → Sprache](https://www.home-assistant.io/docs/configuration/user-configuration/). Nach dem Wechsel den Dialog neu öffnen. Deine Gerätenamen und SPS-Adressen bleiben gleich.
 
-## Installation und Update auf 0.1.1
+## Installation und Update
 
-Du brauchst **Home Assistant Core ab 2025.11.0**. Sichere vor der Installation Home Assistant und die bisherige Komponente. Warte, bis alle Rollos stehen.
+Du brauchst **Home Assistant Core ab 2025.11.0**. Sichere Home Assistant und die bisherige Komponente. Warte, bis alle Rollos stehen.
 
-**Umstieg von 0.1.0?** Name, Icon und GitHub-Adresse haben sich geändert. Aktualisiere die bestehende Installation wie bisher. Einstellungen und Entitäts-IDs bleiben erhalten. Fehlt das Update in HACS, öffne dort das bisherige Repository und wähle **⋮ → Informationen aktualisieren**.
-
-**Umstieg von 0.0.3?** Behalte die bestehende Integration. Gültige Einträge aus der Oberfläche behalten ihre Adressen und Entitäts-IDs. Ältere Verbindungen ohne gespeicherte Schreibmethode verwenden **Byte**. Wenn du eine lokale READ-ONLY-Version ersetzt, entfällt deren erzwungener Schreibschutz. Lies vor dem Update die [Hinweise zum Umstieg](docs/reference.md#upgrading-from-003).
+**Beim Update** bleibst du bei deiner bisherigen Installationsmethode. Lies vor dem Wechsel von [0.1.0](docs/reference.md#upgrading-from-010) oder [0.0.3](docs/reference.md#upgrading-from-003) die Hinweise zum Umstieg. Ältere Verbindungen ohne gespeicherte Schreibmethode verwenden **Byte**. Beim Wechsel von einer lokalen READ-ONLY-Version entfällt der erzwungene Schreibschutz.
 
 <!-- ha-marketplace:exclude-start -->
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
 [![Im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-- **Marketplace** · Falls verfügbar, wähle dort **Installieren**. Du kannst auch unter **Einstellungen → Marketplace** [diesen GitHub-Link](https://github.com/wolpa29/homeassistant-plc-control-for-s7) hinzufügen. Wähle als Typ **Integration**.
-- **HACS** · [Benutzerdefiniertes Repository öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=wolpa29&repository=homeassistant-plc-control-for-s7&category=integration) oder `https://github.com/wolpa29/homeassistant-plc-control-for-s7` unter **HACS → ⋮ → Benutzerdefinierte Repositories** als **Integration** hinzufügen. Lade **PLC Control for S7** herunter oder aktualisiere die vorhandene Installation.
-- **Manuell** · Entpacke den [Quellcode der Version 0.1.1](https://github.com/wolpa29/homeassistant-plc-control-for-s7/releases/tag/v0.1.1). Kopiere den Ordner `custom_components/simatic` ins Konfigurationsverzeichnis von Home Assistant und ersetze eine vorhandene Kopie vollständig.
+- **HACS** · Suche nach **PLC Control for S7** und wähle **Herunterladen** oder **Aktualisieren**.
+- **Marketplace** · Falls verfügbar, kannst du dort stattdessen **Installieren** wählen. [Weitere Installationswege](docs/reference.md#installation)
 
-**Starte Home Assistant anschließend neu.** Prüfe bei bestehenden Einträgen den Schreibzugriff und die Rückmeldungen. Neue Rollos und Taster legst du bei Bedarf selbst an. Deine Dashboards bleiben unverändert.
+**Starte Home Assistant neu.** Prüfe nach einem Update die Schreibmethode und die Rückmeldungen. Deine Dashboards bleiben unverändert.
 
 ## Schnellstart
 
